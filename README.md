@@ -29,6 +29,7 @@
 - **⌨️ Avro Phonetic Typing**: Write natural Bengali using intuitive phonetic English syntax (e.g., `ami` → **আমি**, `bangla` → **বাংলা**).
 - **🔊 Tactile 3D Mechanical Keycaps & Audio**: Authentic mechanical switch sound profiles (**Blue Switch (Clicky)**, **Brown Switch (Tactile)**, **Red Switch (Linear)**, **Black Switch**, and **Cream Switch**).
 - **📳 Haptic Touch Engine**: Responsive, finely-tuned physical vibration for every keystroke with adjustable intensity (**Light**, **Medium**, **Strong**). Requires **Allow Full Access** — iOS does not let a custom keyboard drive the Taptic Engine without it.
+- **🎙️ Bangla Voice Typing (Banglish)**: Tap the microphone in the suggestion bar and speak Bangla — Lekhi types it in Banglish, the way a lot of people already chat (`ami bhalo achi`). Speech is recognised on the iPhone by Apple's own Bangla model; audio never leaves the device. Needs iOS 26 or later and **Allow Full Access**.
 - **🔍 Apple-Style Keypress Highlight & Popups**: Native elevated character preview magnification balloons and active keypress depression on touch-down.
 - **📐 Adjustable Keyboard Height**: 5 calibrated ergonomic height options (**Compact**, **Standard**, **Medium Tall**, **Tall**, and **Extra Tall**) to fit any screen size or thumb reach.
 - **📚 150,000+ Word Dictionary & Smart Autocorrect**: On-device candidate suggestions with a three-card suggestion bar.
@@ -37,7 +38,7 @@
 - **📖 Integrated Avro Cheat Sheet**: Searchable reference guide for Vowels (স্বরবর্ণ), Consonants (ব্যঞ্জনবর্ণ), Kar (কার), and Conjuncts (যুক্তবর্ণ).
 - **⚡ Bangla Typing Speed Test**: Built-in speed typing practice game with live Words-Per-Minute (WPM), accuracy tracking, and time metrics.
 - **🎨 Premium Theme Collection**: Classic Mechanical (Light), Onyx Mechanical (Dark), Pure AMOLED Black, Retro 80s Beige, and automatic iOS system appearance.
-- **🛡️ 100% Offline & Private**: Zero network requests and zero telemetry. Lekhi asks for **Allow Full Access** only so iOS will let it drive the Taptic Engine for key vibrations — it contains no networking code at all, and every keystroke stays on your device.
+- **🛡️ 100% Offline & Private**: Zero network requests and zero telemetry. Lekhi asks for **Allow Full Access** only so iOS will let it drive the Taptic Engine for key vibrations and use the microphone for voice typing — it contains no networking code at all, and every keystroke stays on your device.
 
 ---
 
@@ -126,7 +127,7 @@ Select the **Lekhi** scheme and choose your target simulator or connected iOS de
 1. Launch the **Lekhi** app once to initialize dictionary resources.
 2. Open iOS **Settings** → **General** → **Keyboard** → **Keyboards**.
 3. Tap **Add New Keyboard...** and choose **Lekhi** under Third-Party Keyboards.
-4. *(Optional)* Tap **Lekhi** in that list and turn on **Allow Full Access** to get key vibrations. Everything else works without it.
+4. *(Optional)* Tap **Lekhi** in that list and turn on **Allow Full Access** to get key vibrations and voice typing. Everything else works without it.
 5. Open any app (Notes, Messages, WhatsApp, Safari), tap the text field, and tap/hold the **🌐 globe key** to select **Lekhi**.
 6. Start typing in phonetic English (e.g. `ami banglay gan gai` → **আমি বাংলায় গান গাই**)!
 
@@ -136,7 +137,7 @@ Select the **Lekhi** scheme and choose your target simulator or connected iOS de
 
 Lekhi is built with strict privacy principles:
 - **No Network Permissions**: Lekhi has zero internet access capabilities.
-- **Full Access, and what it is used for**: `RequestsOpenAccess` is `true`, which iOS requires before a custom keyboard can drive the Taptic Engine for key vibrations. It is not used for anything else: Lekhi links no networking framework and makes no requests, so nothing you type can leave your device. Declining only turns off the vibrations — typing, suggestions and your settings all work without it.
+- **Full Access, and what it is used for**: `RequestsOpenAccess` is `true`, which iOS requires before a custom keyboard can drive the Taptic Engine for key vibrations or record from the microphone for voice typing. It is not used for anything else: Lekhi makes no requests of its own, so nothing you type or say can leave your device. The microphone is on only while you voice type, and speech is turned into text on the iPhone by Apple's Bangla model, which iOS downloads once. Declining only turns off vibrations and voice typing — typing, suggestions and your settings all work without it.
 - **Zero Keystroke Logging**: Your keystrokes never leave your phone's memory.
 - **Zero Analytics / Telemetry**: No third-party SDKs or tracking pixels.
 
@@ -149,6 +150,7 @@ Read the full [Privacy Policy](https://momin.pro/lekhi-privacy-policy).
 - **Lekhi App & iOS Keyboard UI**: Licensed under the **[MIT License](LICENSE)**. © 2026 [Abdul Momin Sakib](https://github.com/abdulmominsakib).
 - **OpenBangla/riti**: Transliteration engine licensed under the **[Mozilla Public License 2.0 (MPL-2.0)](https://github.com/OpenBangla/riti)**.
 - **Lekho (macOS)**: Original macOS reference keyboard by Abdur Rahim ([ARahim3/Lekho](https://github.com/ARahim3/Lekho)).
+- **Hex**: In-keyboard voice recording approach and the suggestion bar's motion style, after [anomalyco/hex](https://github.com/anomalyco/hex) (MIT).
 
 ---
 

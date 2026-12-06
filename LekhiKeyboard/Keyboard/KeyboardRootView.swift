@@ -21,22 +21,26 @@ public struct KeyboardRootView: View {
     public let onCommitCandidate: (Int) -> Void
     public let onLongPressCandidate: ((Int) -> Void)?
     public let onSwipeLanguage: ((Bool) -> Void)?
+    public let onVoice: ((VoiceCommand) -> Void)?
 
     public init(
         session: InputSession,
         onAction: @escaping (KeyAction) -> Void,
         onCommitCandidate: @escaping (Int) -> Void,
         onLongPressCandidate: ((Int) -> Void)? = nil,
-        onSwipeLanguage: ((Bool) -> Void)? = nil
+        onSwipeLanguage: ((Bool) -> Void)? = nil,
+        onVoice: ((VoiceCommand) -> Void)? = nil
     ) {
         self.session = session
         self.onAction = onAction
         self.onCommitCandidate = onCommitCandidate
         self.onLongPressCandidate = onLongPressCandidate
         self.onSwipeLanguage = onSwipeLanguage
+        self.onVoice = onVoice
     }
 
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var palette: KeyboardColorPalette {
         session.theme.resolvedPalette(for: colorScheme)
@@ -68,7 +72,8 @@ public struct KeyboardRootView: View {
                     session: session,
                     palette: palette,
                     onTap: onCommitCandidate,
-                    onLongPress: onLongPressCandidate
+                    onLongPress: onLongPressCandidate,
+                    onVoice: onVoice
                 )
                 .frame(height: heightOption.suggestionBarHeight)
             }
@@ -117,8 +122,8 @@ public struct KeyboardRootView: View {
         // inside the rounded corners too.
         .clipShape(plateShape)
         .ignoresSafeArea()
-        .animation(.easeInOut(duration: 0.18), value: session.isEmojiMode)
-        .animation(.easeInOut(duration: 0.18), value: session.isEmojiSearchActive)
+        .animation(Motion.arrive(reduceMotion), value: session.isEmojiMode)
+        .animation(Motion.arrive(reduceMotion), value: session.isEmojiSearchActive)
     }
 }
 
@@ -129,6 +134,7 @@ private struct CandidateBar: View {
     let palette: KeyboardColorPalette
     let onTap: (Int) -> Void
     let onLongPress: ((Int) -> Void)?
+    var onVoice: ((VoiceCommand) -> Void)? = nil
 
     var body: some View {
         let showingPinned = session.isShowingPinnedKeywords
@@ -146,7 +152,9 @@ private struct CandidateBar: View {
             onTap: onTap,
             // Favourites are already saved; long press only applies to live
             // candidates.
-            onLongPress: showingPinned ? nil : onLongPress
+            onLongPress: showingPinned ? nil : onLongPress,
+            voice: session.voice,
+            onVoice: onVoice
         )
     }
 }

@@ -7,6 +7,18 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		1A00000000000000000002B7 /* VoiceTypingSection.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A00000000000000000002B7 /* VoiceTypingSection.swift */; };
+		1A00000000000000000002B0 /* VoiceTyping.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A00000000000000000002B0 /* VoiceTyping.swift */; };
+		1B00000000000000000002B0 /* VoiceTyping.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A00000000000000000002B0 /* VoiceTyping.swift */; };
+		1A00000000000000000002B1 /* Motion.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A00000000000000000002B1 /* Motion.swift */; };
+		1B00000000000000000002B1 /* Motion.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A00000000000000000002B1 /* Motion.swift */; };
+		1A00000000000000000002B2 /* VoicePanelView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A00000000000000000002B2 /* VoicePanelView.swift */; };
+		1B00000000000000000002B2 /* VoicePanelView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A00000000000000000002B2 /* VoicePanelView.swift */; };
+		1A00000000000000000002B3 /* VoiceTypingState.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A00000000000000000002B3 /* VoiceTypingState.swift */; };
+		1B00000000000000000002B3 /* VoiceTypingState.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A00000000000000000002B3 /* VoiceTypingState.swift */; };
+		1B00000000000000000002B4 /* BanglaTranscriber.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A00000000000000000002B4 /* BanglaTranscriber.swift */; };
+		1B00000000000000000002B5 /* WebMicrophone.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A00000000000000000002B5 /* WebMicrophone.swift */; };
+		1B00000000000000000002B6 /* VoiceTypingController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A00000000000000000002B6 /* VoiceTypingController.swift */; };
 		1A00000000000000000000A1 /* LekhiApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A00000000000000000000A1 /* LekhiApp.swift */; };
 		1A00000000000000000000A2 /* OnboardingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A00000000000000000000A2 /* OnboardingView.swift */; };
 		1A00000000000000000000A3 /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A00000000000000000000A3 /* HomeView.swift */; };
@@ -135,6 +147,14 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		2A00000000000000000002B7 /* VoiceTypingSection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VoiceTypingSection.swift; sourceTree = "<group>"; };
+		2A00000000000000000002B0 /* VoiceTyping.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VoiceTyping.swift; sourceTree = "<group>"; };
+		2A00000000000000000002B1 /* Motion.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Motion.swift; sourceTree = "<group>"; };
+		2A00000000000000000002B2 /* VoicePanelView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VoicePanelView.swift; sourceTree = "<group>"; };
+		2A00000000000000000002B3 /* VoiceTypingState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VoiceTypingState.swift; sourceTree = "<group>"; };
+		2A00000000000000000002B4 /* BanglaTranscriber.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BanglaTranscriber.swift; sourceTree = "<group>"; };
+		2A00000000000000000002B5 /* WebMicrophone.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebMicrophone.swift; sourceTree = "<group>"; };
+		2A00000000000000000002B6 /* VoiceTypingController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VoiceTypingController.swift; sourceTree = "<group>"; };
 		2A00000000000000000000A1 /* LekhiApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LekhiApp.swift; sourceTree = "<group>"; };
 		2A00000000000000000000A2 /* OnboardingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingView.swift; sourceTree = "<group>"; };
 		2A00000000000000000000A3 /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
@@ -273,6 +293,7 @@
 				2A00000000000000000000A8 /* KeyboardPreviewScreen.swift */,
 				2A00000000000000000000A9 /* CheatSheetView.swift */,
 				2A00000000000000000000AA /* TypingSpeedGameView.swift */,
+				2A00000000000000000002B7 /* VoiceTypingSection.swift */,
 			);
 			path = Screens;
 			sourceTree = "<group>";
@@ -294,6 +315,7 @@
 				2A00000000000000000000B0 /* KeyboardViewController.swift */,
 				5G00000000000000000000B2 /* Keyboard */,
 				5G00000000000000000000B3 /* Input */,
+				5G00000000000000000000B4 /* Voice */,
 				2A00000000000000000000E8 /* Info.plist */,
 				2A00000000000000000000E4 /* LekhiKeyboard.entitlements */,
 			);
@@ -303,6 +325,8 @@
 		5G00000000000000000000B2 /* Keyboard */ = {
 			isa = PBXGroup;
 			children = (
+				2A00000000000000000002B1 /* Motion.swift */,
+				2A00000000000000000002B2 /* VoicePanelView.swift */,
 				2A00000000000000000000B2 /* KeyboardRootView.swift */,
 				2A00000000000000000000B3 /* KeyboardLayout.swift */,
 				2A00000000000000000000B4 /* KeyboardKey.swift */,
@@ -314,6 +338,17 @@
 				2A00000000000000000000BC /* EmojiPickerView.swift */,
 			);
 			path = Keyboard;
+			sourceTree = "<group>";
+		};
+		5G00000000000000000000B4 /* Voice */ = {
+			isa = PBXGroup;
+			children = (
+				2A00000000000000000002B3 /* VoiceTypingState.swift */,
+				2A00000000000000000002B4 /* BanglaTranscriber.swift */,
+				2A00000000000000000002B5 /* WebMicrophone.swift */,
+				2A00000000000000000002B6 /* VoiceTypingController.swift */,
+			);
+			path = Voice;
 			sourceTree = "<group>";
 		};
 		5G00000000000000000000B3 /* Input */ = {
@@ -337,6 +372,7 @@
 				2A00000000000000000000C4 /* Suggestion.swift */,
 				2A00000000000000000000C7 /* BengaliDigitStore.swift */,
 				2A00000000000000000000C8 /* HapticManager.swift */,
+				2A00000000000000000002B0 /* VoiceTyping.swift */,
 				2A00000000000000000000C9 /* MechanicalSoundManager.swift */,
 				2A00000000000000000000CA /* KeyboardTheme.swift */,
 				2A00000000000000000000CB /* SpacebarSwipeStore.swift */,
@@ -521,6 +557,11 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				1A00000000000000000002B7 /* VoiceTypingSection.swift in Sources */,
+				1A00000000000000000002B0 /* VoiceTyping.swift in Sources */,
+				1A00000000000000000002B1 /* Motion.swift in Sources */,
+				1A00000000000000000002B2 /* VoicePanelView.swift in Sources */,
+				1A00000000000000000002B3 /* VoiceTypingState.swift in Sources */,
 				1A00000000000000000000A1 /* LekhiApp.swift in Sources */,
 				1A00000000000000000000A2 /* OnboardingView.swift in Sources */,
 				1A00000000000000000000A3 /* HomeView.swift in Sources */,
@@ -571,6 +612,13 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				1B00000000000000000002B0 /* VoiceTyping.swift in Sources */,
+				1B00000000000000000002B1 /* Motion.swift in Sources */,
+				1B00000000000000000002B2 /* VoicePanelView.swift in Sources */,
+				1B00000000000000000002B3 /* VoiceTypingState.swift in Sources */,
+				1B00000000000000000002B4 /* BanglaTranscriber.swift in Sources */,
+				1B00000000000000000002B5 /* WebMicrophone.swift in Sources */,
+				1B00000000000000000002B6 /* VoiceTypingController.swift in Sources */,
 				1A00000000000000000000B0 /* KeyboardViewController.swift in Sources */,
 				1B00000000000000000000B2 /* KeyboardRootView.swift in Sources */,
 				1B00000000000000000000B3 /* KeyboardLayout.swift in Sources */,

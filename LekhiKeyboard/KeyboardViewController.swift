@@ -126,6 +126,7 @@ final class KeyboardViewController: UIInputViewController {
         syncFullAccess()
         syncPreferences()
         syncHostKeyboardType()
+        syncVoiceAvailability()
         let newLayout = LayoutStore.current()
         let newMode = TypingModeStore.current()
         updateBackgroundTheme()
@@ -163,6 +164,9 @@ final class KeyboardViewController: UIInputViewController {
 
     override func viewWillDisappear(_ animated: Bool) {
         super.viewWillDisappear(animated)
+        // Nowhere to put the words once the keyboard is gone, and the
+        // microphone must never outlive it.
+        cancelVoiceTyping()
         pendingReconcile?.cancel()
         pendingReconcile = nil
         commitActiveComposition()
@@ -459,6 +463,7 @@ final class KeyboardViewController: UIInputViewController {
         session.showKeyHints = KeyHintStore.current()
         session.pinnedKeywords = PinnedKeywordsStore.current()
         session.canSwitchLayouts = LayoutStore.enabled().count > 1
+        syncVoiceAvailability()
 
         if newLayout != session.layout || newMode != session.mode {
             commitActiveComposition()
@@ -494,6 +499,9 @@ final class KeyboardViewController: UIInputViewController {
             },
             onSwipeLanguage: { [weak self] forward in
                 self?.handleSwipeLanguage(forward: forward)
+            },
+            onVoice: { [weak self] command in
+                self?.handleVoice(command)
             }
         )
 
@@ -811,12 +819,87 @@ final class KeyboardViewController: UIInputViewController {
         resetComposing()
     }
 
+    // MARK: - Voice typing
+
+    /// The `VoiceTypingController`, made on first use. Typed loosely because
+    /// the controller exists only on iOS 26 and later.
+    private var voiceController: AnyObject?
+
+    /// Show the microphone only where it can work: iOS 26+, turned on in
+    /// settings, Full Access granted (the recorder needs it), and never in a
+    /// password field.
+    private func syncVoiceAvailability() {
+        let available = VoiceTypingStore.isSupportedOS
+            && VoiceTypingStore.isEnabled()
+            && hasFullAccess
+            && textDocumentProxy.isSecureTextEntry != true
+            && !session.hostKeyboardContext.isDigitPad
+        // `@Observable` notifies on every write; this runs on every keystroke.
+        if session.voice.isAvailable != available {
+            session.voice.isAvailable = available
+        }
+        if !available, session.voice.isActive {
+            cancelVoiceTyping()
+        }
+    }
+
+    private func handleVoice(_ command: VoiceCommand) {
+        guard #available(iOS 26.0, *) else { return }
+        let controller = voiceTyping()
+        switch command {
+        case .start:
+            // Freeze the word being typed; the spoken words go after it.
+            commitActiveComposition()
+            spacebarSpaceIsRetractable = false
+            HapticManager.shared.keyPress(isAction: true)
+            controller.start()
+        case .cancel:
+            HapticManager.shared.keyPress(isAction: true)
+            controller.cancel()
+        case .finish:
+            controller.finish()
+        }
+    }
+
+    @available(iOS 26.0, *)
+    private func voiceTyping() -> VoiceTypingController {
+        if let existing = voiceController as? VoiceTypingController { return existing }
+        let controller = VoiceTypingController(state: session.voice, host: view)
+        controller.onText = { [weak self] text in
+            self?.insertDictation(text)
+        }
+        voiceController = controller
+        return controller
+    }
+
+    private func cancelVoiceTyping() {
+        guard #available(iOS 26.0, *), let controller = voiceController as? VoiceTypingController else { return }
+        controller.cancel()
+    }
+
+    /// Put the spoken words at the cursor, with a space before them unless
+    /// the cursor already follows one (or starts the field).
+    private func insertDictation(_ text: String) {
+        noteSelfEdit()
+        spacebarSpaceIsRetractable = false
+        commitActiveComposition()
+
+        isDispatching = true
+        defer { isDispatching = false }
+
+        let before = textDocumentProxy.documentContextBeforeInput ?? ""
+        let needsSpace = before.last.map { !$0.isWhitespace } ?? false
+        textDocumentProxy.insertText((needsSpace ? " " : "") + text)
+        HapticManager.shared.candidateSelected()
+    }
+
     // MARK: - Text-document callbacks
 
     override func textDidChange(_ textInput: (any UITextInput)?) {
         super.textDidChange(textInput)
         updateBackgroundTheme()
         syncHostKeyboardType()
+        syncVoiceAvailability()
         reconcileExternalChange()
     }
 

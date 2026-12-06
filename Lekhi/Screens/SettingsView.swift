@@ -92,6 +92,8 @@ struct SettingsView: View {
                     Text("Customize key click sounds, tactile Taptic vibrations, and Apple-style character magnification popups. Turn off keycap hints for bare white keys.")
                 }
 
+                VoiceTypingSection()
+
                 // Keyboard Height Adjustment
                 Section {
                     Picker("Keyboard Height", selection: $keyboardHeight) {
@@ -354,11 +356,11 @@ struct FullAccessCallout: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Label("Allow Full Access for key vibrations", systemImage: "hand.raised.circle.fill")
+            Label("Allow Full Access for vibrations and voice typing", systemImage: "hand.raised.circle.fill")
                 .font(.system(size: 16, weight: .semibold))
                 .foregroundStyle(Color.orange)
 
-            Text("iOS doesn't let a custom keyboard use the Taptic Engine without Full Access. Typing, suggestions and every setting on this screen work either way — only the vibrations need it.")
+            Text("iOS doesn't let a custom keyboard use the Taptic Engine or the microphone without Full Access. Typing, suggestions and every other setting on this screen work either way — only vibrations and voice typing need it.")
                 .font(.system(size: 13))
                 .foregroundStyle(.secondary)
 

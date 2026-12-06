@@ -21,6 +21,8 @@ struct LekhiApp: App {
         DispatchQueue.global(qos: .utility).async {
             DataPaths.removeLegacyAppGroupCopy()
         }
+        // The keyboard reads the app's microphone permission from here.
+        MicrophonePermission.syncRecord()
     }
 
     var body: some Scene {

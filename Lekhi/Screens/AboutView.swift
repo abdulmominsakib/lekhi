@@ -44,12 +44,17 @@ struct AboutView: View {
                             subtitle: "Original macOS reference keyboard by Abdur Rahim",
                             url: URL(string: "https://github.com/ARahim3/Lekho")
                         )
+                        CreditRow(
+                            title: "Hex",
+                            subtitle: "Voice recording approach and motion style, MIT",
+                            url: URL(string: "https://github.com/anomalyco/hex")
+                        )
                     }
 
                     group(title: "Privacy & Security") {
                         InfoRow(
                             icon: "lock.shield.fill",
-                            text: "**100% Offline & Private**. Lekhi is free and open-source under the MIT License. It does not require Open Access, network access, or tracking. What you type stays on your device."
+                            text: "**100% Offline & Private**. Lekhi is free and open-source under the MIT License. It has no network access or tracking, and uses Full Access only for vibrations and voice typing. What you type and say stays on your device."
                         )
                     }
 

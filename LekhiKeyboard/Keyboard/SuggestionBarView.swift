@@ -14,6 +14,12 @@
 //  its cells narrowed just enough that the fourth peeks in from the trailing
 //  edge to show there is more to swipe to.
 //
+//  Voice typing shares the strip: a microphone at its trailing edge, and
+//  while listening the voice panel takes the candidates' place.
+//
+//  Motion follows `Motion`: no-bounce springs, things in place grow from 96%
+//  as they fade in and leave a fifth quicker.
+//
 
 import SwiftUI
 
@@ -41,6 +47,14 @@ public struct SuggestionBarView: View {
     /// `nil` turns long press off.
     public let onLongPress: ((Int) -> Void)?
 
+    /// Voice typing's state; `nil` leaves the microphone out.
+    public let voice: VoiceTypingState?
+
+    /// Voice typing's commands (microphone, ✕, ✓).
+    public let onVoice: ((VoiceCommand) -> Void)?
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
     public init(
         candidates: [String],
         rawBuffer: String = "",
@@ -48,7 +62,9 @@ public struct SuggestionBarView: View {
         palette: KeyboardColorPalette = Theme.palette,
         notice: InputSession.FavouriteNotice? = nil,
         onTap: @escaping (Int) -> Void,
-        onLongPress: ((Int) -> Void)? = nil
+        onLongPress: ((Int) -> Void)? = nil,
+        voice: VoiceTypingState? = nil,
+        onVoice: ((VoiceCommand) -> Void)? = nil
     ) {
         self.candidates = candidates
         self.rawBuffer = rawBuffer
@@ -57,6 +73,8 @@ public struct SuggestionBarView: View {
         self.notice = notice
         self.onTap = onTap
         self.onLongPress = onLongPress
+        self.voice = voice
+        self.onVoice = onVoice
     }
 
     /// How much of the fourth cell shows when the bar scrolls.
@@ -66,20 +84,62 @@ public struct SuggestionBarView: View {
         candidates.contains { !$0.isEmpty }
     }
 
+    private var isVoiceActive: Bool { voice?.isActive ?? false }
+
+    private var showsMicrophone: Bool {
+        (voice?.isAvailable ?? false) && onVoice != nil
+    }
+
     public var body: some View {
-        cells
-            .opacity(notice == nil ? 1 : 0)
-            .allowsHitTesting(notice == nil)
-            .overlay {
-                if let notice {
-                    FavouriteNoticeView(notice: notice, palette: palette)
-                        .transition(.opacity)
+        let voiceActive = isVoiceActive
+        let covered = notice != nil || voiceActive
+
+        ZStack {
+            HStack(spacing: 0) {
+                cells
+                if showsMicrophone {
+                    microphoneButton
+                        .transition(Motion.inPlace(reduceMotion))
                 }
             }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(palette.candidateBarBackground)
-            .animation(.easeOut(duration: 0.12), value: hasAnyCandidate)
-            .animation(.easeOut(duration: 0.15), value: notice)
+            .opacity(covered ? 0 : 1)
+            .scaleEffect(covered && !reduceMotion ? Motion.arrivalScale : 1)
+            .allowsHitTesting(!covered)
+
+            if let notice, !voiceActive {
+                FavouriteNoticeView(notice: notice, palette: palette)
+                    .transition(Motion.inPlace(reduceMotion))
+            }
+
+            if voiceActive, let voice, let onVoice {
+                VoicePanelView(voice: voice, palette: palette, onCommand: onVoice)
+                    .transition(Motion.inPlace(reduceMotion))
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(palette.candidateBarBackground)
+        // Dividers come and go with the words: in over 0.25 s, out over 0.2.
+        .animation(.easeOut(duration: hasAnyCandidate ? 0.25 : 0.2), value: hasAnyCandidate)
+        .animation(notice == nil ? Motion.leave(reduceMotion) : Motion.arrive(reduceMotion), value: notice)
+        .animation(voiceActive ? Motion.arrive(reduceMotion) : Motion.leave(reduceMotion), value: voiceActive)
+        .animation(Motion.arrive(reduceMotion), value: showsMicrophone)
+    }
+
+    private var microphoneButton: some View {
+        Button {
+            onVoice?(.start)
+        } label: {
+            Image(systemName: "mic.fill")
+                .font(.system(size: 17, weight: .medium))
+                .foregroundStyle(palette.candidateText.opacity(0.85))
+                .frame(width: 46)
+                .frame(maxHeight: .infinity)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(PressScaleStyle())
+        .overlay(alignment: .leading) { divider }
+        .accessibilityLabel("Voice typing")
+        .accessibilityHint("Speak in Bangla and it is typed in Banglish")
     }
 
     /// One strip for every list, short or long. Three or fewer candidates fill
@@ -186,6 +246,8 @@ private struct CandidateCell: View {
     let onTap: () -> Void
     let onLongPress: (() -> Void)?
 
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
     var body: some View {
         let label = ZStack {
             if isSelected {
@@ -193,6 +255,7 @@ private struct CandidateCell: View {
                     .fill(palette.candidateSelectedFill)
                     .padding(.horizontal, 6)
                     .padding(.vertical, 5)
+                    .transition(Motion.inPlace(reduceMotion))
             }
 
             Text(displayText)
@@ -205,6 +268,7 @@ private struct CandidateCell: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .contentShape(Rectangle())
+        .animation(isSelected ? Motion.arrive(reduceMotion) : Motion.leave(reduceMotion), value: isSelected)
 
         // Gestures instead of a `Button`: a long press on a Button still fires
         // its action when the finger lifts, which would insert the word the

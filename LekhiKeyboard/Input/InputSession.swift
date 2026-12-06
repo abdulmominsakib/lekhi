@@ -182,6 +182,9 @@ public final class InputSession {
     /// (before the user starts typing a word).
     public var pinnedKeywords: [String]
 
+    /// Voice typing's state, observed apart from the candidates.
+    public let voice = VoiceTypingState()
+
     /// Brief confirmation shown in the suggestion bar after a long press
     /// saves a candidate as a favourite.
     public var favouriteNotice: FavouriteNotice?
