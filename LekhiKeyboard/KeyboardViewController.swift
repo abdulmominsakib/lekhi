@@ -577,6 +577,22 @@ final class KeyboardViewController: UIInputViewController {
         pendingReconcile = nil
     }
 
+    /// What the word being composed has put in front of the cursor. English
+    /// types its letters straight into the document, so that is the buffer.
+    private var displayedComposition: String {
+        session.layout == .english ? session.buffer : session.committedBengali
+    }
+
+    /// The host can clear or rewrite the field without ever calling back —
+    /// some messaging apps empty it on send and say nothing. After a pause the
+    /// proxy has caught up with the keyboard's own edits, so check the word is
+    /// still there before the next key builds on it.
+    private func settleIfIdle() {
+        guard session.hasActiveSession,
+              Date().timeIntervalSince(lastSelfEditAt) > Self.reconcileIdleThreshold else { return }
+        resolveReconcileNow()
+    }
+
     /// Clear the composition, and with it the record of what it displayed.
     private func resetComposing() {
         session.resetComposing()
@@ -586,14 +602,12 @@ final class KeyboardViewController: UIInputViewController {
     // MARK: - Action dispatch
 
     private func dispatch(action: KeyAction) {
-        // A second look is still waiting and the keyboard has been idle: the
-        // change it was asked about cannot be our edits in flight, so it is the
-        // user having moved somewhere else. Settle it before this keystroke
-        // computes a deletion against a cursor that has moved.
-        if pendingReconcile != nil,
-           Date().timeIntervalSince(lastSelfEditAt) > Self.reconcileIdleThreshold {
-            resolveReconcileNow()
-        }
+        // The keyboard has been idle, so the context has settled: whatever it
+        // reports now is the document, not our edits in flight. Make sure the
+        // word is still there before this keystroke computes a deletion
+        // against it — the cursor may have moved, or the host may have cleared
+        // the field (a sent message) without telling us.
+        settleIfIdle()
         noteSelfEdit()
 
         isDispatching = true
@@ -634,7 +648,7 @@ final class KeyboardViewController: UIInputViewController {
         // that space stays retractable until anything else edits the document.
         spacebarSpaceIsRetractable = (action == .space && outcome == .insert(" "))
 
-        composingHistory.record(session.committedBengali)
+        composingHistory.record(displayedComposition)
 
         if case .emoji = action {
             // The candidate bar disappears in emoji mode, so the input view
@@ -644,6 +658,9 @@ final class KeyboardViewController: UIInputViewController {
     }
 
     private func commitCandidate(at index: Int) {
+        // A suggestion left over from a word the host has since cleared must
+        // not swap that word back in.
+        settleIfIdle()
         noteSelfEdit()
 
         // Anything else reaching the document ends the window in which the
@@ -817,23 +834,15 @@ final class KeyboardViewController: UIInputViewController {
     /// `isDispatching` for the synchronous case).
     private func reconcileExternalChange() {
         guard !isDispatching, session.hasActiveSession else { return }
-        guard !session.committedBengali.isEmpty else { return }
 
-        // A missing context is not evidence that anything changed. The proxy
-        // reports nil for a beat after our own edit lands, and secure fields
-        // never report one at all. Treating nil as "the host rewrote the text"
-        // tore down the composition on the first letter of every word — the
-        // document still ended up with the right characters, but the engine
-        // restarted each time, so suggestions and multi-letter conjuncts never
-        // worked. Whether the nil window was hit came down to how quickly the
-        // host app answered, which is why it broke on some devices and apps
-        // and not others.
-        guard let before = textDocumentProxy.documentContextBeforeInput else {
-            return
-        }
-        if contextIsOurs(before) {
-            return
-        }
+        // A missing context on its own is not evidence that anything changed.
+        // The proxy reports nil for a beat after our own edit lands, and secure
+        // fields never report one at all. Treating nil as "the host rewrote the
+        // text" tore down the composition on the first letter of every word —
+        // the engine restarted each time, so suggestions and multi-letter
+        // conjuncts never worked. Nil with an empty document is different: the
+        // host cleared the field. `hasLost` tells the two apart.
+        guard compositionLooksLost() else { return }
         // Not recognised — but a mismatch on its own is not evidence of
         // anything. `documentContextBeforeInput` trails the keyboard's own
         // edits, and at the start of a word there is nothing of that word in it
@@ -847,10 +856,13 @@ final class KeyboardViewController: UIInputViewController {
         scheduleReconcileConfirmation()
     }
 
-    /// Whether a reported context ends with something this keyboard put there.
-    private func contextIsOurs(_ context: String) -> Bool {
-        if context.hasSuffix(session.committedBengali) { return true }
-        return composingHistory.recognises(context)
+    /// Whether the host's current report no longer shows the word being
+    /// composed in front of the cursor.
+    private func compositionLooksLost() -> Bool {
+        composingHistory.hasLost(
+            contextBeforeInput: textDocumentProxy.documentContextBeforeInput,
+            documentHasText: textDocumentProxy.hasText
+        )
     }
 
     /// Look again after the host has had time to catch up. Any edit of our own
@@ -877,9 +889,7 @@ final class KeyboardViewController: UIInputViewController {
         pendingReconcile = nil
 
         guard !isDispatching, session.hasActiveSession else { return }
-        guard !session.committedBengali.isEmpty else { return }
-        guard let settled = textDocumentProxy.documentContextBeforeInput else { return }
-        guard !contextIsOurs(settled) else { return }
+        guard compositionLooksLost() else { return }
 
         // Never delete across the new cursor. The already-inserted word stays
         // as-is; the next keystroke starts a fresh composition.

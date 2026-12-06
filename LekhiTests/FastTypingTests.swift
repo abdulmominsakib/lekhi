@@ -195,6 +195,45 @@ final class FastTypingTests: XCTestCase {
         XCTAssertEqual(history.chunks, ["বা"])
     }
 
+    // MARK: - Host clears the field
+
+    /// A messaging app's send button empties the field and the proxy then
+    /// reports no context at all. That must end the word, or its suggestions
+    /// linger and the next key carries on spelling it.
+    func testEmptiedFieldWithNoContextIsLost() {
+        var history = ComposingHistory()
+        history.record("কর")
+
+        XCTAssertTrue(history.hasLost(contextBeforeInput: nil, documentHasText: false))
+        XCTAssertTrue(history.hasLost(contextBeforeInput: "", documentHasText: false))
+    }
+
+    /// Nil while the document still has text is the proxy lagging our own
+    /// edit, or a secure field: no evidence the word went anywhere.
+    func testMissingContextWithTextIsNotLost() {
+        var history = ComposingHistory()
+        history.record("কর")
+
+        XCTAssertFalse(history.hasLost(contextBeforeInput: nil, documentHasText: true))
+    }
+
+    func testContextEndingInTheWordIsNotLost() {
+        var history = ComposingHistory()
+        history.record("ক")
+        history.record("কর")
+
+        XCTAssertFalse(history.hasLost(contextBeforeInput: "আমি কর", documentHasText: true))
+        // Lagging a keystroke behind is still ours.
+        XCTAssertFalse(history.hasLost(contextBeforeInput: "আমি ক", documentHasText: true))
+        XCTAssertTrue(history.hasLost(contextBeforeInput: "আমি ", documentHasText: true))
+    }
+
+    func testNothingComposingIsNeverLost() {
+        let history = ComposingHistory()
+
+        XCTAssertFalse(history.hasLost(contextBeforeInput: nil, documentHasText: false))
+    }
+
     // MARK: - Deleting at speed
 
     func testBackspacingAWordAtSpeedEmptiesTheDocument() {

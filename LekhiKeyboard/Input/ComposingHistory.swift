@@ -57,4 +57,22 @@ public struct ComposingHistory: Equatable {
     public func recognises(_ contextBeforeInput: String) -> Bool {
         chunks.contains { contextBeforeInput.hasSuffix($0) }
     }
+
+    /// Whether the host's report says the word being composed is no longer in
+    /// front of the cursor.
+    ///
+    /// A missing context is ambiguous: the proxy reports nil for a beat after
+    /// the keyboard's own edit, and secure fields never report one. But nil
+    /// with no text in the document at all is the host having cleared the
+    /// field — a messaging app's send button. Reading that as "no evidence"
+    /// kept the sent word composing: its suggestions stayed in the bar, and
+    /// the next key carried on spelling it, so `kor` then `a` put only the
+    /// া of করা into the empty field.
+    ///
+    /// Callers still give the host time to settle before believing a `true`.
+    public func hasLost(contextBeforeInput: String?, documentHasText: Bool) -> Bool {
+        guard !chunks.isEmpty else { return false }
+        guard let context = contextBeforeInput else { return !documentHasText }
+        return !recognises(context)
+    }
 }
