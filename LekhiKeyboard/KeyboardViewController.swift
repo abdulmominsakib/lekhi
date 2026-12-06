@@ -868,6 +868,14 @@ final class KeyboardViewController: UIInputViewController {
         controller.onText = { [weak self] text in
             self?.insertDictation(text)
         }
+        controller.openSetup = { [weak self] in
+            guard let self else { return false }
+            return ContainingAppOpener.open(VoiceTypingStore.setupURL, from: self)
+        }
+        controller.wantsBengaliScript = { [weak self] in
+            guard let self else { return false }
+            return self.session.layout != .english
+        }
         voiceController = controller
         return controller
     }

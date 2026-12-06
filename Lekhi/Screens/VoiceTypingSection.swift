@@ -44,7 +44,7 @@ struct VoiceTypingSection: View {
         } header: {
             Text("Voice Typing")
         } footer: {
-            Text("Tap the microphone in the suggestion bar and speak Bangla. Lekhi types it in Banglish, like “ami bhalo achi”. Speech is recognised on this iPhone by Apple's Bangla model, and audio never leaves it. Needs Full Access.")
+            Text("Tap the microphone in the suggestion bar and speak Bangla. In the Avro and Probhat layouts Lekhi types it in Bangla, like “আমি ভালো আছি”; in English, in Banglish, like “ami bhalo achi”. Speech is recognised on this iPhone by Apple's Bangla model, and audio never leaves it. Needs Full Access.")
         }
         .task { await refreshModel() }
         .onChange(of: scenePhase) { _, phase in

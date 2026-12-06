@@ -19,6 +19,14 @@ final class VoiceTypingController {
     /// Inserts the finished text into the document.
     var onText: ((String) -> Void)?
 
+    /// Hands over to the app to allow the microphone, which a keyboard can't
+    /// ask for. Returns whether the app could be opened.
+    var openSetup: (() -> Bool)?
+
+    /// Whether the finished text should be in Bengali script — in the Bangla
+    /// layouts — rather than the Banglish the model writes.
+    var wantsBengaliScript: (() -> Bool)?
+
     private var microphone: WebMicrophone?
     private var transcriber: BanglaTranscriber?
     private var isRecording = false
@@ -47,7 +55,10 @@ final class VoiceTypingController {
         state.level = 0
 
         guard VoiceTypingStore.microphoneAllowed() || MicrophonePermission.current == .granted else {
-            fail("Open the Lekhi app › Settings › Voice Typing to allow the microphone.")
+            // The app asks the moment it opens.
+            if openSetup?() != true {
+                fail("Open the Lekhi app › Settings › Voice Typing to allow the microphone.")
+            }
             return
         }
 
@@ -169,14 +180,17 @@ final class VoiceTypingController {
             }
             self.transcriber = nil
             Task {
-                let text = await transcriber.finish()
+                var text = await transcriber.finish().trimmingCharacters(in: .whitespacesAndNewlines)
                 guard run == generation else { return }
+                if !text.isEmpty, wantsBengaliScript?() == true {
+                    text = await Self.bengali(text)
+                    guard run == generation else { return }
+                }
                 state.phase = .idle
                 state.transcript = ""
                 state.level = 0
-                let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
-                if !trimmed.isEmpty {
-                    onText?(trimmed)
+                if !text.isEmpty {
+                    onText?(text)
                 }
             }
         case .failed(let message, let denied):
@@ -186,11 +200,31 @@ final class VoiceTypingController {
             self.transcriber = nil
             Task { await transcriber?.cancel() }
             if denied {
-                fail("Open the Lekhi app › Settings › Voice Typing to allow the microphone.")
+                VoiceTypingStore.recordMicrophoneAllowed(false)
+                if openSetup?() == true {
+                    state.phase = .idle
+                    state.level = 0
+                } else {
+                    fail("Open the Lekhi app › Settings › Voice Typing to allow the microphone.")
+                }
             } else {
                 fail("The microphone couldn't start. \(message)")
             }
         }
+    }
+
+    /// `banglish` in Bengali script, worked out off the main thread: the
+    /// converter loads riti's dictionary, which takes a moment.
+    private static func bengali(_ banglish: String) async -> String {
+        let digits = BengaliDigitStore.current()
+        return await Task.detached(priority: .userInitiated) {
+            let converter = BanglishConverter()
+            var text = converter.convert(banglish)
+            if digits {
+                text = String(text.map { BengaliDigitInput.bengaliDigit(for: $0) ?? $0 })
+            }
+            return text
+        }.value
     }
 
     private func fail(_ message: String) {

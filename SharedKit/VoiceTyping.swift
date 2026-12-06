@@ -9,7 +9,9 @@
 //  The model is Apple's `SpeechTranscriber` for `bn_IN` (iOS 26+). It runs on
 //  the iPhone; iOS downloads it once, the first time it is needed. It writes
 //  what it hears in Latin letters — "ami bhalo achi" — which is how a lot of
-//  people already write Bangla in chat, so the keyboard inserts it as it is.
+//  people already write Bangla in chat. The English layout inserts that as it
+//  is; the Bangla layouts turn it into Bengali script first, through Avro
+//  (`BanglishConverter`).
 //
 
 import Foundation
@@ -42,6 +44,11 @@ public enum VoiceTypingStore {
     public static func recordMicrophoneAllowed(_ allowed: Bool) {
         AppGroup.defaults.set(allowed, forKey: microphoneKey)
     }
+
+    /// Opens the app's voice typing setup: it asks for the microphone at once
+    /// and fetches the Bangla model. The keyboard goes there when its
+    /// microphone is tapped before the app has been allowed one.
+    public static let setupURL = URL(string: "lekhi://voice-setup")!
 
     /// Whether this iPhone can do voice typing at all.
     public static var isSupportedOS: Bool {

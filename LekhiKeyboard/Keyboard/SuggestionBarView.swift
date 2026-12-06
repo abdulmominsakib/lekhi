@@ -179,6 +179,11 @@ public struct SuggestionBarView: View {
                     }
                 }
                 .scrollDisabled(!scrolls)
+                // iOS 26 blurs a scroll view's content where it meets the
+                // edge of the screen's safe area — in a keyboard, the whole
+                // height of this strip, which left every suggestion behind
+                // frosted glass. The bar has no bars to scroll under.
+                .modifier(NoScrollEdgeEffect())
                 // Free scrolling, not `.viewAligned`: that only stops where a
                 // cell's leading edge meets the bar's, and with the peek the end
                 // of the list is never such a stop — it snapped back one cell
@@ -331,5 +336,16 @@ private struct FavouriteNoticeView: View {
         .padding(.horizontal, 12)
         .accessibilityElement(children: .combine)
         .allowsHitTesting(false)
+    }
+}
+
+/// Turns off iOS 26's scroll edge blur, where there is one.
+private struct NoScrollEdgeEffect: ViewModifier {
+    func body(content: Content) -> some View {
+        if #available(iOS 26.0, *) {
+            content.scrollEdgeEffectHidden(true, for: .all)
+        } else {
+            content
+        }
     }
 }

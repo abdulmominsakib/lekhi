@@ -4,6 +4,17 @@
 <dict>
     <key>NSMicrophoneUsageDescription</key>
     <string>Lekhi listens only while you voice type, and turns what you say into text on this iPhone. Audio never leaves it.</string>
+    <key>CFBundleURLTypes</key>
+    <array>
+        <dict>
+            <key>CFBundleURLName</key>
+            <string>com.lekhi.ios.app</string>
+            <key>CFBundleURLSchemes</key>
+            <array>
+                <string>lekhi</string>
+            </array>
+        </dict>
+    </array>
     <key>CFBundleDevelopmentRegion</key>
     <string>en</string>
     <key>ITSAppUsesNonExemptEncryption</key>

@@ -8,6 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		1A00000000000000000002B7 /* VoiceTypingSection.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A00000000000000000002B7 /* VoiceTypingSection.swift */; };
+		1A00000000000000000002BB /* VoiceSetupView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A00000000000000000002BB /* VoiceSetupView.swift */; };
 		1A00000000000000000002B0 /* VoiceTyping.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A00000000000000000002B0 /* VoiceTyping.swift */; };
 		1B00000000000000000002B0 /* VoiceTyping.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A00000000000000000002B0 /* VoiceTyping.swift */; };
 		1A00000000000000000002B1 /* Motion.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A00000000000000000002B1 /* Motion.swift */; };
@@ -18,6 +19,7 @@
 		1B00000000000000000002B3 /* VoiceTypingState.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A00000000000000000002B3 /* VoiceTypingState.swift */; };
 		1B00000000000000000002B4 /* BanglaTranscriber.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A00000000000000000002B4 /* BanglaTranscriber.swift */; };
 		1B00000000000000000002B5 /* WebMicrophone.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A00000000000000000002B5 /* WebMicrophone.swift */; };
+		1B00000000000000000002BA /* ContainingAppOpener.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A00000000000000000002BA /* ContainingAppOpener.swift */; };
 		1B00000000000000000002B6 /* VoiceTypingController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A00000000000000000002B6 /* VoiceTypingController.swift */; };
 		1A00000000000000000000A1 /* LekhiApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A00000000000000000000A1 /* LekhiApp.swift */; };
 		1A00000000000000000000A2 /* OnboardingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A00000000000000000000A2 /* OnboardingView.swift */; };
@@ -46,6 +48,7 @@
 		1B00000000000000000000BD /* ComposingHistory.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A00000000000000000000BD /* ComposingHistory.swift */; };
 		1C00000000000000000000F1 /* TypingRig.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A00000000000000000000F1 /* TypingRig.swift */; };
 		1C00000000000000000000F2 /* FastTypingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A00000000000000000000F2 /* FastTypingTests.swift */; };
+		1C0000000000000000000FF9 /* BanglishConverterTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A0000000000000000000FF9 /* BanglishConverterTests.swift */; };
 		1C00000000000000000000F3 /* CompositionIntegrityTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A00000000000000000000F3 /* CompositionIntegrityTests.swift */; };
 		1C00000000000000000000F4 /* CheatSheetTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A00000000000000000000F4 /* CheatSheetTests.swift */; };
 		1C00000000000000000000F5 /* RidmikConformanceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A00000000000000000000F5 /* RidmikConformanceTests.swift */; };
@@ -58,6 +61,7 @@
 		1A00000000000000000000C4 /* Suggestion.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A00000000000000000000C4 /* Suggestion.swift */; };
 		1A00000000000000000000C5 /* LekhiEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A00000000000000000000C5 /* LekhiEngine.swift */; };
 		1A00000000000000000000C6 /* RitiEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A00000000000000000000C6 /* RitiEngine.swift */; };
+		1A00000000000000000002B8 /* BanglishConverter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A00000000000000000002B8 /* BanglishConverter.swift */; };
 		1A00000000000000000000C7 /* BengaliDigitStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A00000000000000000000C7 /* BengaliDigitStore.swift */; };
 		1A00000000000000000000C8 /* HapticManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A00000000000000000000C8 /* HapticManager.swift */; };
 		1A00000000000000000000C9 /* MechanicalSoundManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A00000000000000000000C9 /* MechanicalSoundManager.swift */; };
@@ -72,6 +76,8 @@
 		1B00000000000000000000D7 /* CommonPhrases.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A00000000000000000000D7 /* CommonPhrases.swift */; };
 		1A00000000000000000000D6 /* PinnedKeywordsStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A00000000000000000000D6 /* PinnedKeywordsStore.swift */; };
 		1A00000000000000000000D1 /* dictionary.json in Resources */ = {isa = PBXBuildFile; fileRef = 2A00000000000000000000D1 /* dictionary.json */; };
+		1A00000000000000000002B9 /* words.txt in Resources */ = {isa = PBXBuildFile; fileRef = 2A00000000000000000002B9 /* words.txt */; };
+		1B00000000000000000002B9 /* words.txt in Resources */ = {isa = PBXBuildFile; fileRef = 2A00000000000000000002B9 /* words.txt */; };
 		1A00000000000000000000D2 /* autocorrect.json in Resources */ = {isa = PBXBuildFile; fileRef = 2A00000000000000000000D2 /* autocorrect.json */; };
 		1A00000000000000000000D3 /* suffix.json in Resources */ = {isa = PBXBuildFile; fileRef = 2A00000000000000000000D3 /* suffix.json */; };
 		1A00000000000000000000D4 /* probhat.json in Resources */ = {isa = PBXBuildFile; fileRef = 2A00000000000000000000D4 /* probhat.json */; };
@@ -98,6 +104,7 @@
 		1B00000000000000000000C4 /* Suggestion.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A00000000000000000000C4 /* Suggestion.swift */; };
 		1B00000000000000000000C5 /* LekhiEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A00000000000000000000C5 /* LekhiEngine.swift */; };
 		1B00000000000000000000C6 /* RitiEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A00000000000000000000C6 /* RitiEngine.swift */; };
+		1B00000000000000000002B8 /* BanglishConverter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A00000000000000000002B8 /* BanglishConverter.swift */; };
 		1B00000000000000000000C7 /* BengaliDigitStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A00000000000000000000C7 /* BengaliDigitStore.swift */; };
 		1B00000000000000000000C8 /* HapticManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A00000000000000000000C8 /* HapticManager.swift */; };
 		1B00000000000000000000C9 /* MechanicalSoundManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A00000000000000000000C9 /* MechanicalSoundManager.swift */; };
@@ -148,12 +155,14 @@
 
 /* Begin PBXFileReference section */
 		2A00000000000000000002B7 /* VoiceTypingSection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VoiceTypingSection.swift; sourceTree = "<group>"; };
+		2A00000000000000000002BB /* VoiceSetupView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VoiceSetupView.swift; sourceTree = "<group>"; };
 		2A00000000000000000002B0 /* VoiceTyping.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VoiceTyping.swift; sourceTree = "<group>"; };
 		2A00000000000000000002B1 /* Motion.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Motion.swift; sourceTree = "<group>"; };
 		2A00000000000000000002B2 /* VoicePanelView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VoicePanelView.swift; sourceTree = "<group>"; };
 		2A00000000000000000002B3 /* VoiceTypingState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VoiceTypingState.swift; sourceTree = "<group>"; };
 		2A00000000000000000002B4 /* BanglaTranscriber.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BanglaTranscriber.swift; sourceTree = "<group>"; };
 		2A00000000000000000002B5 /* WebMicrophone.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebMicrophone.swift; sourceTree = "<group>"; };
+		2A00000000000000000002BA /* ContainingAppOpener.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContainingAppOpener.swift; sourceTree = "<group>"; };
 		2A00000000000000000002B6 /* VoiceTypingController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VoiceTypingController.swift; sourceTree = "<group>"; };
 		2A00000000000000000000A1 /* LekhiApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LekhiApp.swift; sourceTree = "<group>"; };
 		2A00000000000000000000A2 /* OnboardingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingView.swift; sourceTree = "<group>"; };
@@ -181,6 +190,7 @@
 		2A00000000000000000000BD /* ComposingHistory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ComposingHistory.swift; sourceTree = "<group>"; };
 		2A00000000000000000000F1 /* TypingRig.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TypingRig.swift; sourceTree = "<group>"; };
 		2A00000000000000000000F2 /* FastTypingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FastTypingTests.swift; sourceTree = "<group>"; };
+		2A0000000000000000000FF9 /* BanglishConverterTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BanglishConverterTests.swift; sourceTree = "<group>"; };
 		2A00000000000000000000F3 /* CompositionIntegrityTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompositionIntegrityTests.swift; sourceTree = "<group>"; };
 		2A00000000000000000000F4 /* CheatSheetTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CheatSheetTests.swift; sourceTree = "<group>"; };
 		2A00000000000000000000F5 /* RidmikConformanceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RidmikConformanceTests.swift; sourceTree = "<group>"; };
@@ -194,6 +204,7 @@
 		2A00000000000000000000C4 /* Suggestion.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Suggestion.swift; sourceTree = "<group>"; };
 		2A00000000000000000000C5 /* LekhiEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LekhiEngine.swift; sourceTree = "<group>"; };
 		2A00000000000000000000C6 /* RitiEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RitiEngine.swift; sourceTree = "<group>"; };
+		2A00000000000000000002B8 /* BanglishConverter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BanglishConverter.swift; sourceTree = "<group>"; };
 		2A00000000000000000000C7 /* BengaliDigitStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BengaliDigitStore.swift; sourceTree = "<group>"; };
 		2A00000000000000000000C8 /* HapticManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HapticManager.swift; sourceTree = "<group>"; };
 		2A00000000000000000000C9 /* MechanicalSoundManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MechanicalSoundManager.swift; sourceTree = "<group>"; };
@@ -207,6 +218,7 @@
 		2A00000000000000000000D7 /* CommonPhrases.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommonPhrases.swift; sourceTree = "<group>"; };
 		2A00000000000000000000D6 /* PinnedKeywordsStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PinnedKeywordsStore.swift; sourceTree = "<group>"; };
 		2A00000000000000000000D1 /* dictionary.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = dictionary.json; sourceTree = "<group>"; };
+		2A00000000000000000002B9 /* words.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = words.txt; sourceTree = "<group>"; };
 		2A00000000000000000000D2 /* autocorrect.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = autocorrect.json; sourceTree = "<group>"; };
 		2A00000000000000000000D3 /* suffix.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = suffix.json; sourceTree = "<group>"; };
 		2A00000000000000000000D4 /* probhat.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = probhat.json; sourceTree = "<group>"; };
@@ -294,6 +306,7 @@
 				2A00000000000000000000A9 /* CheatSheetView.swift */,
 				2A00000000000000000000AA /* TypingSpeedGameView.swift */,
 				2A00000000000000000002B7 /* VoiceTypingSection.swift */,
+				2A00000000000000000002BB /* VoiceSetupView.swift */,
 			);
 			path = Screens;
 			sourceTree = "<group>";
@@ -302,6 +315,7 @@
 			isa = PBXGroup;
 			children = (
 				2A00000000000000000000D1 /* dictionary.json */,
+				2A00000000000000000002B9 /* words.txt */,
 				2A00000000000000000000D2 /* autocorrect.json */,
 				2A00000000000000000000D3 /* suffix.json */,
 				2A00000000000000000000D4 /* probhat.json */,
@@ -346,6 +360,7 @@
 				2A00000000000000000002B3 /* VoiceTypingState.swift */,
 				2A00000000000000000002B4 /* BanglaTranscriber.swift */,
 				2A00000000000000000002B5 /* WebMicrophone.swift */,
+				2A00000000000000000002BA /* ContainingAppOpener.swift */,
 				2A00000000000000000002B6 /* VoiceTypingController.swift */,
 			);
 			path = Voice;
@@ -393,6 +408,7 @@
 			children = (
 				2A00000000000000000000C5 /* LekhiEngine.swift */,
 				2A00000000000000000000C6 /* RitiEngine.swift */,
+				2A00000000000000000002B8 /* BanglishConverter.swift */,
 			);
 			path = Transliteration;
 			sourceTree = "<group>";
@@ -402,6 +418,7 @@
 			children = (
 				2A00000000000000000000F1 /* TypingRig.swift */,
 				2A00000000000000000000F2 /* FastTypingTests.swift */,
+				2A0000000000000000000FF9 /* BanglishConverterTests.swift */,
 				2A00000000000000000000F3 /* CompositionIntegrityTests.swift */,
 				2A00000000000000000000F4 /* CheatSheetTests.swift */,
 				2A00000000000000000000F5 /* RidmikConformanceTests.swift */,
@@ -532,6 +549,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				7C4740F7303DEED90022E80F /* dictionary.json in Resources */,
+				1B00000000000000000002B9 /* words.txt in Resources */,
 				7C4740F8303DEED90022E80F /* autocorrect.json in Resources */,
 				7C4740F9303DEED90022E80F /* suffix.json in Resources */,
 				7C4740FA303DEED90022E80F /* probhat.json in Resources */,
@@ -544,6 +562,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				1A00000000000000000000D1 /* dictionary.json in Resources */,
+				1A00000000000000000002B9 /* words.txt in Resources */,
 				1A00000000000000000000D2 /* autocorrect.json in Resources */,
 				1A00000000000000000000D3 /* suffix.json in Resources */,
 				1A00000000000000000000D4 /* probhat.json in Resources */,
@@ -558,6 +577,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				1A00000000000000000002B7 /* VoiceTypingSection.swift in Sources */,
+				1A00000000000000000002BB /* VoiceSetupView.swift in Sources */,
 				1A00000000000000000002B0 /* VoiceTyping.swift in Sources */,
 				1A00000000000000000002B1 /* Motion.swift in Sources */,
 				1A00000000000000000002B2 /* VoicePanelView.swift in Sources */,
@@ -592,6 +612,7 @@
 				1A00000000000000000000C4 /* Suggestion.swift in Sources */,
 				1A00000000000000000000C5 /* LekhiEngine.swift in Sources */,
 				1A00000000000000000000C6 /* RitiEngine.swift in Sources */,
+				1A00000000000000000002B8 /* BanglishConverter.swift in Sources */,
 				1A00000000000000000000C7 /* BengaliDigitStore.swift in Sources */,
 				1A00000000000000000000C8 /* HapticManager.swift in Sources */,
 				1A00000000000000000000C9 /* MechanicalSoundManager.swift in Sources */,
@@ -618,6 +639,7 @@
 				1B00000000000000000002B3 /* VoiceTypingState.swift in Sources */,
 				1B00000000000000000002B4 /* BanglaTranscriber.swift in Sources */,
 				1B00000000000000000002B5 /* WebMicrophone.swift in Sources */,
+				1B00000000000000000002BA /* ContainingAppOpener.swift in Sources */,
 				1B00000000000000000002B6 /* VoiceTypingController.swift in Sources */,
 				1A00000000000000000000B0 /* KeyboardViewController.swift in Sources */,
 				1B00000000000000000000B2 /* KeyboardRootView.swift in Sources */,
@@ -640,6 +662,7 @@
 				1B00000000000000000000C4 /* Suggestion.swift in Sources */,
 				1B00000000000000000000C5 /* LekhiEngine.swift in Sources */,
 				1B00000000000000000000C6 /* RitiEngine.swift in Sources */,
+				1B00000000000000000002B8 /* BanglishConverter.swift in Sources */,
 				1B00000000000000000000C7 /* BengaliDigitStore.swift in Sources */,
 				1B00000000000000000000C8 /* HapticManager.swift in Sources */,
 				1B00000000000000000000C9 /* MechanicalSoundManager.swift in Sources */,
@@ -661,6 +684,7 @@
 			files = (
 				1C00000000000000000000F1 /* TypingRig.swift in Sources */,
 				1C00000000000000000000F2 /* FastTypingTests.swift in Sources */,
+				1C0000000000000000000FF9 /* BanglishConverterTests.swift in Sources */,
 				1C00000000000000000000F3 /* CompositionIntegrityTests.swift in Sources */,
 				1C00000000000000000000F4 /* CheatSheetTests.swift in Sources */,
 				1C00000000000000000000F5 /* RidmikConformanceTests.swift in Sources */,

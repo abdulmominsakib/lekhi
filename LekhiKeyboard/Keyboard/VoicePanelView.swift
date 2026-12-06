@@ -2,9 +2,10 @@
 //  VoicePanelView.swift
 //  LekhiKeyboard
 //
-//  Takes the suggestion bar's place while voice typing: ✕ on the left, what
-//  has been heard so far (or a level meter) in the middle, ✓ on the right.
-//  The keys stay where they are, so typing can carry on the moment it ends.
+//  Takes the suggestion bar's place while voice typing: ✕ on the left, a
+//  wave that moves with your voice in the middle, ✓ on the right. The words
+//  appear in the document when you finish, not here. The keys stay where
+//  they are, so typing can carry on the moment it ends.
 //
 
 import SwiftUI
@@ -37,14 +38,13 @@ struct VoicePanelView: View {
 
     // MARK: Middle
 
-    private enum CenterKind: Equatable { case message, meter, words, failure }
+    private enum CenterKind: Equatable { case message, wave, failure }
 
     private var centerKind: CenterKind {
         switch voice.phase {
         case .idle, .preparing: return .message
         case .failed: return .failure
-        case .listening: return voice.transcript.isEmpty ? .meter : .words
-        case .finishing: return .words
+        case .listening, .finishing: return .wave
         }
     }
 
@@ -71,27 +71,17 @@ struct VoicePanelView: View {
             }
             .foregroundStyle(palette.candidateText)
             .transition(Motion.inPlace(reduceMotion))
-        case .listening where voice.transcript.isEmpty:
-            HStack(spacing: 10) {
-                LevelMeter(level: voice.level, color: palette.candidateText, animated: !reduceMotion)
-                Text("Speak in Bangla")
-                    .font(.system(size: 15, weight: .medium))
-                    .foregroundStyle(palette.candidateText.opacity(0.7))
-            }
-            .transition(Motion.inPlace(reduceMotion))
         case .listening, .finishing:
-            HStack(spacing: 8) {
-                if voice.phase == .listening {
-                    LevelMeter(level: voice.level, color: palette.candidateText, animated: !reduceMotion, compact: true)
-                }
-                // The newest words matter most: cut from the front.
-                Text(voice.transcript)
-                    .font(Theme.candidateFont)
-                    .foregroundStyle(palette.candidateText.opacity(voice.phase == .finishing ? 0.55 : 1))
-                    .lineLimit(1)
-                    .truncationMode(.head)
-            }
+            SpeakingWave(
+                level: voice.level,
+                settling: voice.phase == .finishing,
+                color: palette.returnKeyFaceTop,
+                animated: !reduceMotion
+            )
+            .padding(.horizontal, 4)
             .transition(Motion.inPlace(reduceMotion))
+            .accessibilityElement()
+            .accessibilityLabel(voice.phase == .finishing ? "Typing what you said" : "Listening")
         }
     }
 
@@ -159,26 +149,65 @@ struct PressScaleStyle: ButtonStyle {
     }
 }
 
-/// Five bars that follow the input level, tallest in the middle.
-private struct LevelMeter: View {
+/// A row of bars across the panel that moves with the voice: a ripple runs
+/// through them, tallest in the middle and fading toward the ends, and grows
+/// with how loud you speak. Quiet, it keeps breathing gently so it reads as
+/// listening; finishing, it settles to a low line.
+///
+/// Under Reduce Motion the ripple stops and the bars only follow the level.
+private struct SpeakingWave: View {
     let level: Float
+    let settling: Bool
     let color: Color
     let animated: Bool
-    var compact = false
 
-    private static let weights: [CGFloat] = [0.45, 0.75, 1, 0.75, 0.45]
+    private static let barWidth: CGFloat = 3
+    private static let spacing: CGFloat = 3
+    private static let minHeight: CGFloat = 3
 
     var body: some View {
-        let height: CGFloat = compact ? 14 : 20
-        HStack(alignment: .center, spacing: 3) {
-            ForEach(Self.weights.indices, id: \.self) { i in
-                Capsule()
-                    .fill(color.opacity(0.85))
-                    .frame(width: 3, height: max(3, height * Self.weights[i] * CGFloat(level) + 3))
+        // The controller already smooths the level between audio buffers.
+        let energy: CGFloat = settling ? 0 : min(1, CGFloat(level))
+        TimelineView(.animation(minimumInterval: 1 / 60, paused: !animated)) { timeline in
+            let time = animated ? timeline.date.timeIntervalSinceReferenceDate : 0
+            Canvas { context, size in
+                draw(in: &context, size: size, time: time, energy: energy)
             }
         }
-        .frame(height: height + 3)
-        .animation(animated ? .spring(duration: 0.16, bounce: 0) : nil, value: level)
+        .frame(height: 30)
         .accessibilityHidden(true)
+    }
+
+    private func draw(in context: inout GraphicsContext, size: CGSize, time: TimeInterval, energy: CGFloat) {
+        let step = Self.barWidth + Self.spacing
+        let count = max(1, Int((size.width + Self.spacing) / step))
+        let used = CGFloat(count) * step - Self.spacing
+        let originX = (size.width - used) / 2
+        let maxHeight = size.height
+
+        for i in 0..<count {
+            // 0 at the ends, 1 in the middle.
+            let position = count > 1 ? CGFloat(i) / CGFloat(count - 1) : 0.5
+            let envelope = pow(sin(position * .pi), 1.6)
+
+            // Two ripples at different speeds keep it from looking mechanical.
+            let ripple = 0.5 + 0.3 * sin(time * 7.5 - Double(i) * 0.55)
+                + 0.2 * sin(time * 4.3 + Double(i) * 0.9)
+            let idle = settling ? 0 : 0.12 + 0.06 * sin(time * 2.2 - Double(i) * 0.35)
+            let amplitude = max(idle, Double(energy) * ripple)
+
+            let height = max(Self.minHeight, Self.minHeight + (maxHeight - Self.minHeight) * envelope * CGFloat(amplitude))
+            let rect = CGRect(
+                x: originX + CGFloat(i) * step,
+                y: (maxHeight - height) / 2,
+                width: Self.barWidth,
+                height: height
+            )
+            let opacity = settling ? 0.35 : 0.45 + 0.55 * Double(envelope)
+            context.fill(
+                Path(roundedRect: rect, cornerRadius: Self.barWidth / 2),
+                with: .color(color.opacity(opacity))
+            )
+        }
     }
 }
