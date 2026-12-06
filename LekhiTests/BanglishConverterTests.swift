@@ -71,4 +71,20 @@ final class BanglishConverterTests: XCTestCase {
         XCTAssertFalse(lexicon.contains("সকালে", spelledAs: "sokal"))
         XCTAssertFalse(lexicon.contains("জাবো", spelledAs: "jabO"))
     }
+
+    /// What a real dictation on an iPhone wrote, and the Bangla it should be.
+    func testSpokenSentenceFromDevice() throws {
+        let converter = try makeConverter()
+        XCTAssertEqual(
+            converter.convert("Ami akta kotha bolte chacchi tumi ki eta bujhte partechho?"),
+            "আমি একটা কথা বলতে চাচ্ছি তুমি কি এটা বুঝতে পারতেছো?"
+        )
+    }
+
+    /// The model's ch is চ and its chh is ছ; Avro's are c and ch.
+    func testChAndChhAreRespelled() {
+        XCTAssertEqual(BanglishConverter.avroConsonants("partechho"), "partecho")
+        XCTAssertEqual(BanglishConverter.avroConsonants("chacchi"), "cacchi")
+        XCTAssertEqual(BanglishConverter.avroConsonants("acchha"), "accha")
+    }
 }

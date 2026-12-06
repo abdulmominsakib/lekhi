@@ -74,8 +74,9 @@ public final class BanglishConverter {
     /// সুন্দর), so the word is also tried with an inner "a" read as অ — at a
     /// cost, since "a" usually is আ.
     ///
-    /// Without word frequencies, two real words that sound alike are a coin
-    /// toss decided by closeness: "taka" stays তাকা, not টাকা.
+    /// There are no word frequencies to tell two real words that sound alike
+    /// apart (তাকা and টাকা are both "taka"), so a short list of everyday
+    /// words wins those: `everyday`.
     private func reading(of word: String, engine: RitiEngine) -> String {
         let latin = Self.avroSpelling(of: word)
 
@@ -108,11 +109,14 @@ public final class BanglishConverter {
                         continue
                     }
                 }
+                if Self.everyday.contains(candidate) {
+                    cost -= 2
+                }
                 if best == nil || cost < best!.cost || (cost == best!.cost && tie < best!.tie) {
                     best = (candidate, cost, tie)
                 }
             }
-            if let best, best.cost == 0 { break }
+            if let best, best.cost <= 0 { break }
         }
 
         // A far-off word is a worse guess than the plain reading.
@@ -143,16 +147,38 @@ public final class BanglishConverter {
     /// Apple's romanisation, rewritten into what Avro reads the same way.
     /// - Lowercase: Avro gives capitals their own letters (T is ট, O is ও),
     ///   and the model capitalises by English rules.
+    /// - The model writes চ as "ch" and ছ as "chh" (achho, partechho), where
+    ///   Avro has "c" and "ch": "chh" read as Avro is ছহ. Its "cch" (চ্ছ, as
+    ///   in chacchi) is Avro's already.
     /// - A final "o" is spoken, so it is ো (jabo, bolbo, bhalo) — Avro's
     ///   "O". A bare final "o" in Avro is the silent inherent vowel.
     /// - A final "ey" is ে (ratey, achey, amakey).
     static func avroSpelling(of word: String) -> String {
-        var latin = word.lowercased()
+        var latin = avroConsonants(word.lowercased())
         if latin.hasSuffix("ey"), latin.count > 2 {
             latin.removeLast(2)
             latin += "e"
         }
         return spokenFinalO(latin)
+    }
+
+    /// The model's ch/chh/cch spelled the Avro way.
+    static func avroConsonants(_ latin: String) -> String {
+        guard latin.contains("ch") else { return latin }
+        let rewrites: [(String, String)] = [("cchh", "cch"), ("cch", "cch"), ("chh", "ch"), ("ch", "c")]
+        let chars = Array(latin)
+        var out = ""
+        var i = 0
+        scan: while i < chars.count {
+            for (from, to) in rewrites where chars[i...].starts(with: from) {
+                out += to
+                i += from.count
+                continue scan
+            }
+            out.append(chars[i])
+            i += 1
+        }
+        return out
     }
 
     /// A final consonant + "o" made Avro's "O", ো.
@@ -332,4 +358,46 @@ final class BengaliLexicon {
         }
         return length == target.count ? 0 : (length < target.count ? -1 : 1)
     }
+}
+
+extension BanglishConverter {
+
+    /// Everyday words, preferred over a rarer word that sounds the same.
+    ///
+    /// The speech model writes ত and ট, অ and ো, এ and আ alike, so "akta"
+    /// fits একটা and একতা equally, and "taka" fits টাকা and তাকা. riti has no
+    /// word frequencies to choose with; this list stands in for them, for the
+    /// words people say most. Colloquial spellings: বলবো, not বলব.
+    static let everyday: Set<String> = [
+        // People and pointers
+        "আমি", "আমার", "আমাকে", "আমরা", "আমাদের", "তুমি", "তোমার", "তোমাকে", "তোমরা", "তোমাদের",
+        "তুই", "তোর", "তোকে", "আপনি", "আপনার", "আপনাকে", "আপনারা", "সে", "তার", "তাকে", "তারা",
+        "তাদের", "ওর", "ওকে", "ওরা", "ওদের", "উনি", "ওনার", "এটা", "ওটা", "সেটা", "এটি", "এই", "ওই",
+        "সেই", "এখানে", "ওখানে", "সেখানে", "এখন", "তখন", "কখন", "কোথায়", "কেন", "কি", "কে", "কার",
+        "কাকে", "কেমন", "কত", "কোন", "কোনো", "কিছু", "সব", "সবাই", "কেউ", "সবকিছু",
+        // Numbers and money
+        "একটা", "একটি", "একটু", "এক", "দুই", "তিন", "চার", "পাঁচ", "ছয়", "সাত", "আট", "নয়", "দশ",
+        "একশো", "হাজার", "টাকা",
+        // Being and doing
+        "আছি", "আছো", "আছে", "আছেন", "আছিস", "ছিল", "ছিলাম", "ছিলে", "হবে", "হয়", "হয়েছে", "হলো",
+        "হচ্ছে", "করি", "করো", "করে", "করেন", "করবো", "করছি", "করছে", "করতে", "করেছি", "করেছে",
+        "করলাম", "করবে", "বলি", "বলো", "বলে", "বলবো", "বলছি", "বলতে", "বললাম", "বলেছে", "যাই",
+        "যাও", "যাবো", "যাবে", "যাচ্ছি", "যাচ্ছে", "যেতে", "গেলাম", "গেছে", "আসি", "আসো", "আসবো",
+        "আসবে", "আসছি", "আসতে", "এসেছি", "দেখি", "দেখো", "দেখা", "দেখতে", "দেখেছি", "খাই", "খাও",
+        "খাবো", "খেতে", "খেয়েছি", "খাবার", "দাও", "দিও", "দিবে", "দিলাম", "দিয়েছি", "দিতে", "নাও",
+        "নিয়ে", "নিতে", "পারি", "পারো", "পারবো", "পারবে", "পারছি", "পারতে", "পারতেছি", "পারতেছো",
+        "জানি", "জানো", "জানে", "বুঝি", "বুঝো", "বুঝতে", "বুঝেছি", "চাই", "চাও", "চাচ্ছি", "চাচ্ছো",
+        "লাগে", "লাগবে", "লাগছে", "থাকি", "থাকো", "থাকবে", "শুনো", "শুনেছি", "ঘুমাবো",
+        // Yes, no and how things are
+        "হ্যাঁ", "না", "নাই", "নেই", "ঠিক", "আচ্ছা", "ভালো", "খারাপ", "সুন্দর", "বড়", "ছোট", "নতুন",
+        "অনেক", "বেশি", "কম", "সত্যি", "আসলে", "একদম",
+        // Time and place
+        "আজ", "আজকে", "কাল", "কালকে", "এখনই", "পরে", "আগে", "সকাল", "সকালে", "বিকেলে", "রাত",
+        "রাতে", "দিন", "সময়", "বাসা", "বাসায়", "বাড়ি", "বাড়িতে", "অফিস", "কাজ",
+        // People, things, small words
+        "কথা", "মানুষ", "ভাই", "ভাইয়া", "আপু", "আম্মু", "আব্বু", "মা", "বাবা", "বন্ধু", "ফোন", "খবর",
+        "সাথে", "জন্য", "থেকে", "দিয়ে", "মধ্যে", "কাছে", "কিন্তু", "আর", "এবং", "তাই", "তাহলে", "যদি",
+        "তবে", "যে", "যা", "মতো", "শুধু", "আবার", "এখনো", "তো", "ধন্যবাদ", "দয়া",
+        "ঢাকা", "বাংলাদেশ", "বাংলা",
+    ]
 }
