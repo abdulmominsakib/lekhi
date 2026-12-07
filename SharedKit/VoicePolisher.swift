@@ -27,6 +27,7 @@ public enum VoicePolishError: Error, Equatable {
     case timedOut
     case offline
     case emptyReply
+    case refused
     case server(Int)
 
     /// Short enough for the keyboard's bar.
@@ -40,6 +41,7 @@ public enum VoicePolishError: Error, Equatable {
         case .timedOut: return "AI clean-up took too long"
         case .offline: return "Couldn't reach the AI service"
         case .emptyReply: return "The AI sent no usable text"
+        case .refused: return "The AI declined this text"
         case .server(let code): return "The AI service failed (\(code))"
         }
     }
@@ -89,7 +91,7 @@ public struct VoicePolisher: Sendable {
         guard let base = settings.baseURL, settings.isReady(apiKey: apiKey) else {
             throw VoicePolishError.notSetUp
         }
-        let url = base.appending(path: "chat/completions")
+        let url = base.appending(path: settings.provider == .anthropic ? "messages" : "chat/completions")
         return try await withDeadline(settings.timeout) {
             do {
                 return try await complete(url, transcript, script, skipReasoning: true)
@@ -107,21 +109,51 @@ public struct VoicePolisher: Sendable {
         request.httpBody = try JSONSerialization.data(
             withJSONObject: body(transcript, script, skipReasoning: skipReasoning)
         )
-        let reply = try JSONDecoder().decodeReply(Completion.self, from: try await send(request))
-        guard let choice = reply.choices.first, choice.finishReason != "length",
-              let text = Self.cleaned(choice.message.content ?? "") else {
-            throw VoicePolishError.emptyReply
+        let data = try await send(request)
+        let text: String?
+        if settings.provider == .anthropic {
+            let reply = try JSONDecoder().decodeReply(ClaudeMessage.self, from: data)
+            if reply.stopReason == "refusal" { throw VoicePolishError.refused }
+            guard reply.stopReason != "max_tokens" else { throw VoicePolishError.emptyReply }
+            // Thinking comes in blocks of its own; only the text is the answer.
+            text = reply.content.filter { $0.type == "text" }.compactMap(\.text).joined()
+        } else {
+            let reply = try JSONDecoder().decodeReply(Completion.self, from: data)
+            guard let choice = reply.choices.first, choice.finishReason != "length" else {
+                throw VoicePolishError.emptyReply
+            }
+            text = choice.message.content
         }
-        return text
+        guard let cleaned = Self.cleaned(text ?? "") else { throw VoicePolishError.emptyReply }
+        return cleaned
     }
 
     func body(_ transcript: String, _ script: Script, skipReasoning: Bool) -> [String: Any] {
+        let system = Self.systemPrompt(settings.instructions, script)
+        let user = "<transcript>\n\(transcript)\n</transcript>"
+
+        if settings.provider == .anthropic {
+            var body: [String: Any] = [
+                "model": settings.model,
+                "max_tokens": 4096,
+                "system": system,
+                "messages": [["role": "user", "content": user]],
+            ]
+            if skipReasoning {
+                // Haiku 5.5 takes this. Models that always think refuse it,
+                // and are asked again without it.
+                body["thinking"] = ["type": "disabled"]
+                body["output_config"] = ["effort": "low"]
+            }
+            return body
+        }
+
         var body: [String: Any] = [
             "model": settings.model,
             "stream": false,
             "messages": [
-                ["role": "system", "content": Self.systemPrompt(settings.instructions, script)],
-                ["role": "user", "content": "<transcript>\n\(transcript)\n</transcript>"],
+                ["role": "system", "content": system],
+                ["role": "user", "content": user],
             ],
         ]
         switch settings.provider {
@@ -130,7 +162,7 @@ public struct VoicePolisher: Sendable {
             // possible reply, and refuses accounts with only a little left.
             body["max_tokens"] = 4096
             if skipReasoning { body["reasoning"] = ["effort": "none", "exclude": true] as [String: Any] }
-        case .custom:
+        case .openAI, .custom, .anthropic:
             if skipReasoning { body["reasoning_effort"] = "none" }
         }
         return body
@@ -174,20 +206,38 @@ public struct VoicePolisher: Sendable {
     /// The models the endpoint offers, for the picker.
     public func models() async throws -> [VoicePolishModel] {
         guard let base = settings.baseURL else { throw VoicePolishError.notSetUp }
-        let data = try await withDeadline(20) { try await send(request(base.appending(path: "models"))) }
+        var url = base.appending(path: "models")
+        if settings.provider == .anthropic {
+            // It lists 20 at a time otherwise.
+            url.append(queryItems: [URLQueryItem(name: "limit", value: "1000")])
+        }
+        let data = try await withDeadline(20) { try await send(request(url)) }
         let list = try JSONDecoder().decodeReply(ModelList.self, from: data)
+        let openAI = settings.provider == .openAI
         return list.data
             // Batch models answer hours later; others make pictures or sound.
             .filter { !$0.id.hasSuffix(":batch") && ($0.architecture?.outputs?.contains("text") ?? true) }
+            .filter { !openAI || Self.isOpenAIChatModel($0.id) }
             .map { VoicePolishModel(id: $0.id, name: $0.name ?? $0.id, price: $0.pricing?.summary) }
             .sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
+    }
+
+    /// OpenAI lists every model it has, most of which can't chat.
+    static func isOpenAIChatModel(_ id: String) -> Bool {
+        let other = ["embedding", "tts", "whisper", "dall-e", "image", "audio", "realtime",
+                     "moderation", "transcribe", "search", "sora", "davinci", "babbage", "computer-use"]
+        return !other.contains { id.contains($0) }
     }
 
     // MARK: Requests
 
     private func request(_ url: URL) -> URLRequest {
         var request = URLRequest(url: url)
-        if !apiKey.isEmpty {
+        guard !apiKey.isEmpty else { return request }
+        if settings.provider == .anthropic {
+            request.setValue(apiKey, forHTTPHeaderField: "x-api-key")
+            request.setValue("2026-10-21", forHTTPHeaderField: "anthropic-version")
+        } else {
             request.setValue("Bearer \(apiKey)", forHTTPHeaderField: "Authorization")
         }
         return request
@@ -211,7 +261,7 @@ public struct VoicePolisher: Sendable {
         case 401, 403: throw VoicePolishError.badKey
         case 402: throw VoicePolishError.noCredit
         case 404: throw VoicePolishError.unknownModel
-        case 429: throw VoicePolishError.busy
+        case 429, 529: throw VoicePolishError.busy
         default: throw VoicePolishError.server(code)
         }
     }
@@ -264,6 +314,20 @@ private struct Completion: Decodable {
     let choices: [Choice]
 }
 
+/// A reply from Anthropic's Messages API.
+private struct ClaudeMessage: Decodable {
+    struct Block: Decodable {
+        let type: String
+        let text: String?
+    }
+    let content: [Block]
+    let stopReason: String?
+    enum CodingKeys: String, CodingKey {
+        case content
+        case stopReason = "stop_reason"
+    }
+}
+
 private struct ModelList: Decodable {
     struct Model: Decodable {
         struct Architecture: Decodable {
@@ -287,13 +351,17 @@ private struct ModelList: Decodable {
         let architecture: Architecture?
         let pricing: Pricing?
 
-        enum CodingKeys: String, CodingKey { case id, name, architecture, pricing }
+        enum CodingKeys: String, CodingKey {
+            case id, name, architecture, pricing
+            case displayName = "display_name"
+        }
 
         // Other endpoints use these names for other things; only `id` counts.
         init(from decoder: Decoder) throws {
             let c = try decoder.container(keyedBy: CodingKeys.self)
             id = try c.decode(String.self, forKey: .id)
-            name = try? c.decode(String.self, forKey: .name)
+            // Anthropic calls it the display name.
+            name = (try? c.decode(String.self, forKey: .name)) ?? (try? c.decode(String.self, forKey: .displayName))
             architecture = try? c.decode(Architecture.self, forKey: .architecture)
             pricing = try? c.decode(Pricing.self, forKey: .pricing)
         }

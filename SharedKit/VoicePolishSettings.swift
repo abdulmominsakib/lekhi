@@ -13,9 +13,13 @@
 import Foundation
 import Security
 
-/// Where the text goes. Both speak OpenAI's chat completions API.
+/// Where the text goes. Claude is reached through Anthropic's own Messages
+/// API; the others speak OpenAI's chat completions API.
 public enum VoicePolishProvider: String, CaseIterable, Codable, Identifiable, Sendable {
     case openRouter
+    /// Claude, with a key from Anthropic.
+    case anthropic
+    case openAI
     /// Any other OpenAI-compatible endpoint, by its base URL.
     case custom
 
@@ -24,14 +28,39 @@ public enum VoicePolishProvider: String, CaseIterable, Codable, Identifiable, Se
     public var displayName: String {
         switch self {
         case .openRouter: return "OpenRouter"
-        case .custom: return "OpenAI-Compatible"
+        case .anthropic: return "Claude (Anthropic)"
+        case .openAI: return "OpenAI"
+        case .custom: return "Other (OpenAI-Compatible)"
         }
     }
 
+    /// Who the text is sent to, to show the user.
+    var company: String {
+        switch self {
+        case .openRouter: return "OpenRouter"
+        case .anthropic: return "Anthropic"
+        case .openAI: return "OpenAI"
+        case .custom: return "your endpoint"
+        }
+    }
+
+    /// Small, fast models: the user waits for the reply each time.
     public var defaultModel: String {
         switch self {
         case .openRouter: return "anthropic/claude-haiku-5.5"
+        case .anthropic: return "claude-haiku-5-5"
+        case .openAI: return "gpt-6-luna"
         case .custom: return ""
+        }
+    }
+
+    /// Where to make a key.
+    public var keyPage: URL? {
+        switch self {
+        case .openRouter: return URL(string: "https://openrouter.ai/settings/keys")
+        case .anthropic: return URL(string: "https://platform.claude.com/settings/keys")
+        case .openAI: return URL(string: "https://platform.openai.com/api-keys")
+        case .custom: return nil
         }
     }
 }
@@ -171,16 +200,15 @@ public struct VoicePolishSettings: Codable, Equatable, Sendable {
     public var baseURL: URL? {
         switch provider {
         case .openRouter: return URL(string: "https://openrouter.ai/api/v1")
+        case .anthropic: return URL(string: "https://api.anthropic.com/v1")
+        case .openAI: return URL(string: "https://api.openai.com/v1")
         case .custom: return Self.baseURL(from: customBaseURL)
         }
     }
 
     /// The host the text is sent to, to show the user.
     public var destination: String {
-        switch provider {
-        case .openRouter: return "OpenRouter"
-        case .custom: return baseURL?.host() ?? "your endpoint"
-        }
+        provider == .custom ? baseURL?.host() ?? provider.company : provider.company
     }
 
     /// Whether there is enough here to send anything. A server of the user's

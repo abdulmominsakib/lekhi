@@ -70,6 +70,99 @@ final class VoicePolisherTests: XCTestCase {
         XCTAssertEqual(StubProtocol.requests.last?.0.url?.absoluteString, "https://api.example.com/v1/chat/completions")
     }
 
+    // MARK: Claude and OpenAI
+
+    private func claudeReply(_ text: String, stop: String = "end_turn") -> Data {
+        try! JSONSerialization.data(withJSONObject: [
+            "content": [["type": "thinking", "thinking": ""], ["type": "text", "text": text]],
+            "stop_reason": stop,
+        ])
+    }
+
+    func testSendsTranscriptToClaude() async throws {
+        StubProtocol.answers = [(200, claudeReply("আমি ভালো আছি।"))]
+        let claude = polisher { $0.provider = .anthropic }
+        XCTAssertEqual(claude.settings.model, "claude-haiku-5-5")
+        let text = try await claude.polish("ami bhalo achi", as: .bangla(bengaliDigits: false))
+        XCTAssertEqual(text, "আমি ভালো আছি।")
+
+        let (request, body) = try XCTUnwrap(StubProtocol.requests.first)
+        XCTAssertEqual(request.url?.absoluteString, "https://api.anthropic.com/v1/messages")
+        XCTAssertEqual(request.value(forHTTPHeaderField: "x-api-key"), "test-key")
+        XCTAssertEqual(request.value(forHTTPHeaderField: "anthropic-version"), "2026-10-21")
+        XCTAssertNil(request.value(forHTTPHeaderField: "Authorization"))
+        XCTAssertEqual(body["model"] as? String, "claude-haiku-5-5")
+        XCTAssertEqual((body["thinking"] as? [String: Any])?["type"] as? String, "disabled")
+        XCTAssertEqual((body["output_config"] as? [String: Any])?["effort"] as? String, "low")
+        XCTAssertNotNil(body["system"] as? String)
+        let messages = try XCTUnwrap(body["messages"] as? [[String: String]])
+        XCTAssertEqual(messages.map { $0["role"] }, ["user"])
+        XCTAssertNil(body["temperature"])
+    }
+
+    /// Models that always think refuse to be told not to.
+    func testClaudeRetriesWithThinkingOn() async throws {
+        StubProtocol.answers = [(400, Data()), (200, claudeReply("ok"))]
+        let text = try await polisher {
+            $0.provider = .anthropic
+            $0.model = "claude-opus-5-5"
+        }.polish("ok", as: .banglish)
+        XCTAssertEqual(text, "ok")
+        XCTAssertEqual(StubProtocol.requests.map { $0.1["thinking"] == nil }, [false, true])
+    }
+
+    func testClaudeFailuresAreNamed() async {
+        let cases: [(Int, Data, VoicePolishError)] = [
+            (200, claudeReply("no", stop: "refusal"), .refused),
+            (200, claudeReply("half", stop: "max_tokens"), .emptyReply),
+            (529, Data(), .busy),
+        ]
+        for (code, data, expected) in cases {
+            StubProtocol.answers = [(code, data)]
+            await assertFails(polisher { $0.provider = .anthropic }, with: expected)
+        }
+    }
+
+    func testClaudeModelListUsesDisplayNames() async throws {
+        StubProtocol.answers = [(200, Data("""
+        {"data":[{"type":"model","id":"claude-haiku-5-5","display_name":"Claude Haiku 5.5"}],"has_more":false}
+        """.utf8))]
+        let models = try await polisher { $0.provider = .anthropic }.models()
+        XCTAssertEqual(models.map(\.name), ["Claude Haiku 5.5"])
+        XCTAssertEqual(StubProtocol.requests.first?.0.url?.absoluteString, "https://api.anthropic.com/v1/models?limit=1000")
+    }
+
+    func testSendsTranscriptToOpenAI() async throws {
+        StubProtocol.answers = [(200, reply("ok"))]
+        let openAI = polisher { $0.provider = .openAI }
+        _ = try await openAI.polish("ok", as: .banglish)
+        let (request, body) = try XCTUnwrap(StubProtocol.requests.first)
+        XCTAssertEqual(request.url?.absoluteString, "https://api.openai.com/v1/chat/completions")
+        XCTAssertEqual(request.value(forHTTPHeaderField: "Authorization"), "Bearer test-key")
+        XCTAssertEqual(body["model"] as? String, "gpt-6-luna")
+        XCTAssertEqual(body["reasoning_effort"] as? String, "none")
+    }
+
+    func testOpenAIModelListKeepsChatModels() async throws {
+        StubProtocol.answers = [(200, Data("""
+        {"object":"list","data":[{"id":"gpt-6-luna","object":"model"},{"id":"text-embedding-3-small","object":"model"},
+        {"id":"gpt-6-realtime","object":"model"},{"id":"tts-1","object":"model"}]}
+        """.utf8))]
+        let models = try await polisher { $0.provider = .openAI }.models()
+        XCTAssertEqual(models.map(\.id), ["gpt-6-luna"])
+    }
+
+    func testEveryProviderButCustomNeedsAKey() {
+        for provider in VoicePolishProvider.allCases {
+            var settings = VoicePolishSettings()
+            settings.provider = provider
+            settings.customBaseURL = "http://localhost:11434/v1"
+            settings.model = "m"
+            XCTAssertEqual(settings.isReady(apiKey: ""), provider == .custom, provider.rawValue)
+            XCTAssertTrue(settings.isReady(apiKey: "k"), provider.rawValue)
+        }
+    }
+
     // MARK: Failure
 
     func testFailuresAreNamed() async {

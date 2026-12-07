@@ -81,7 +81,7 @@ struct VoicePolishView: View {
 
     private var missing: String {
         if settings.baseURL == nil { return "Enter the server's address to start." }
-        if settings.provider == .openRouter, apiKey.isEmpty { return "Add your API key to start." }
+        if settings.provider != .custom, apiKey.isEmpty { return "Add your API key to start." }
         return "Choose a model to start."
     }
 
@@ -126,9 +126,10 @@ struct VoicePolishView: View {
                 }
             }
 
-            if settings.provider == .openRouter, apiKey.isEmpty, let url = URL(string: "https://openrouter.ai/settings/keys") {
+            if apiKey.isEmpty, let url = settings.provider.keyPage {
                 Link(destination: url) {
-                    Label("Get an OpenRouter Key", systemImage: "arrow.up.right.square")
+                    Label("Get \(settings.provider == .openRouter ? "an OpenRouter" : settings.provider == .anthropic ? "a Claude API" : "an OpenAI API") Key",
+                          systemImage: "arrow.up.right.square")
                 }
             }
         } header: {
@@ -138,12 +139,19 @@ struct VoicePolishView: View {
                 if !keySaved {
                     Text("The key couldn't be saved to the Keychain.").foregroundStyle(.red)
                 }
-                if settings.provider == .custom {
+                switch settings.provider {
+                case .anthropic:
+                    Text("Use a key from the Claude Console. API use is billed separately from a Claude subscription.")
+                case .openAI:
+                    Text("Use a key from the OpenAI Platform. API use is billed separately from a ChatGPT subscription.")
+                case .openRouter:
+                    Text("One key for models from Anthropic, OpenAI, Google and others.")
+                case .custom:
                     if !settings.customBaseURL.isEmpty, settings.baseURL == nil {
                         Text("Enter a full address starting with https://. Plain http:// works only for a server on your own network.")
                             .foregroundStyle(.red)
                     } else {
-                        Text("Any service that speaks OpenAI's chat completions API: OpenAI, Groq, Ollama, LM Studio and others. Enter its base URL, usually ending in /v1.")
+                        Text("Any service that speaks OpenAI's chat completions API: Groq, Ollama, LM Studio and others. Enter its base URL, usually ending in /v1.")
                     }
                 }
                 Text("Your key is kept in this iPhone's Keychain. The provider may charge for what you use.")
