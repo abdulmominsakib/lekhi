@@ -49,12 +49,17 @@ struct AboutView: View {
                             subtitle: "Voice recording approach and motion style, MIT",
                             url: URL(string: "https://github.com/anomalyco/hex")
                         )
+                        CreditRow(
+                            title: "Handy",
+                            subtitle: "Design of AI Clean-up for voice typing, MIT",
+                            url: URL(string: "https://github.com/cjpais/Handy")
+                        )
                     }
 
                     group(title: "Privacy & Security") {
                         InfoRow(
                             icon: "lock.shield.fill",
-                            text: "**100% Offline & Private**. Lekhi is free and open-source under the MIT License. It has no network access or tracking, and uses Full Access only for vibrations and voice typing. What you type and say stays on your device."
+                            text: "**Offline & Private by Default**. Lekhi is free and open-source under the MIT License. It has no tracking, and uses Full Access only for vibrations and voice typing. What you type and say stays on your device, unless you turn on AI Clean-up: then the text you voice type, never the audio, goes to the AI provider you choose."
                         )
                     }
 

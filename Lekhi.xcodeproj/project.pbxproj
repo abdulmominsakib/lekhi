@@ -8,9 +8,14 @@
 
 /* Begin PBXBuildFile section */
 		1A00000000000000000002B7 /* VoiceTypingSection.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A00000000000000000002B7 /* VoiceTypingSection.swift */; };
+		1A00000000000000000002BE /* VoicePolishView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A00000000000000000002BE /* VoicePolishView.swift */; };
 		1A00000000000000000002BB /* VoiceSetupView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A00000000000000000002BB /* VoiceSetupView.swift */; };
 		1A00000000000000000002B0 /* VoiceTyping.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A00000000000000000002B0 /* VoiceTyping.swift */; };
+		1A00000000000000000002BD /* VoicePolisher.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A00000000000000000002BD /* VoicePolisher.swift */; };
+		1A00000000000000000002BC /* VoicePolishSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A00000000000000000002BC /* VoicePolishSettings.swift */; };
 		1B00000000000000000002B0 /* VoiceTyping.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A00000000000000000002B0 /* VoiceTyping.swift */; };
+		1B00000000000000000002BD /* VoicePolisher.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A00000000000000000002BD /* VoicePolisher.swift */; };
+		1B00000000000000000002BC /* VoicePolishSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A00000000000000000002BC /* VoicePolishSettings.swift */; };
 		1A00000000000000000002B1 /* Motion.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A00000000000000000002B1 /* Motion.swift */; };
 		1B00000000000000000002B1 /* Motion.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A00000000000000000002B1 /* Motion.swift */; };
 		1A00000000000000000002B2 /* VoicePanelView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A00000000000000000002B2 /* VoicePanelView.swift */; };
@@ -49,6 +54,7 @@
 		1C00000000000000000000F1 /* TypingRig.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A00000000000000000000F1 /* TypingRig.swift */; };
 		1C00000000000000000000F2 /* FastTypingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A00000000000000000000F2 /* FastTypingTests.swift */; };
 		1C0000000000000000000FF9 /* BanglishConverterTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A0000000000000000000FF9 /* BanglishConverterTests.swift */; };
+		1C0000000000000000000FFA /* VoicePolisherTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A0000000000000000000FFA /* VoicePolisherTests.swift */; };
 		1C00000000000000000000F3 /* CompositionIntegrityTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A00000000000000000000F3 /* CompositionIntegrityTests.swift */; };
 		1C00000000000000000000F4 /* CheatSheetTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A00000000000000000000F4 /* CheatSheetTests.swift */; };
 		1C00000000000000000000F5 /* RidmikConformanceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A00000000000000000000F5 /* RidmikConformanceTests.swift */; };
@@ -155,8 +161,11 @@
 
 /* Begin PBXFileReference section */
 		2A00000000000000000002B7 /* VoiceTypingSection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VoiceTypingSection.swift; sourceTree = "<group>"; };
+		2A00000000000000000002BE /* VoicePolishView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VoicePolishView.swift; sourceTree = "<group>"; };
 		2A00000000000000000002BB /* VoiceSetupView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VoiceSetupView.swift; sourceTree = "<group>"; };
 		2A00000000000000000002B0 /* VoiceTyping.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VoiceTyping.swift; sourceTree = "<group>"; };
+		2A00000000000000000002BD /* VoicePolisher.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VoicePolisher.swift; sourceTree = "<group>"; };
+		2A00000000000000000002BC /* VoicePolishSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VoicePolishSettings.swift; sourceTree = "<group>"; };
 		2A00000000000000000002B1 /* Motion.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Motion.swift; sourceTree = "<group>"; };
 		2A00000000000000000002B2 /* VoicePanelView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VoicePanelView.swift; sourceTree = "<group>"; };
 		2A00000000000000000002B3 /* VoiceTypingState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VoiceTypingState.swift; sourceTree = "<group>"; };
@@ -191,6 +200,7 @@
 		2A00000000000000000000F1 /* TypingRig.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TypingRig.swift; sourceTree = "<group>"; };
 		2A00000000000000000000F2 /* FastTypingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FastTypingTests.swift; sourceTree = "<group>"; };
 		2A0000000000000000000FF9 /* BanglishConverterTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BanglishConverterTests.swift; sourceTree = "<group>"; };
+		2A0000000000000000000FFA /* VoicePolisherTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VoicePolisherTests.swift; sourceTree = "<group>"; };
 		2A00000000000000000000F3 /* CompositionIntegrityTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompositionIntegrityTests.swift; sourceTree = "<group>"; };
 		2A00000000000000000000F4 /* CheatSheetTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CheatSheetTests.swift; sourceTree = "<group>"; };
 		2A00000000000000000000F5 /* RidmikConformanceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RidmikConformanceTests.swift; sourceTree = "<group>"; };
@@ -306,6 +316,7 @@
 				2A00000000000000000000A9 /* CheatSheetView.swift */,
 				2A00000000000000000000AA /* TypingSpeedGameView.swift */,
 				2A00000000000000000002B7 /* VoiceTypingSection.swift */,
+				2A00000000000000000002BE /* VoicePolishView.swift */,
 				2A00000000000000000002BB /* VoiceSetupView.swift */,
 			);
 			path = Screens;
@@ -388,6 +399,8 @@
 				2A00000000000000000000C7 /* BengaliDigitStore.swift */,
 				2A00000000000000000000C8 /* HapticManager.swift */,
 				2A00000000000000000002B0 /* VoiceTyping.swift */,
+				2A00000000000000000002BD /* VoicePolisher.swift */,
+				2A00000000000000000002BC /* VoicePolishSettings.swift */,
 				2A00000000000000000000C9 /* MechanicalSoundManager.swift */,
 				2A00000000000000000000CA /* KeyboardTheme.swift */,
 				2A00000000000000000000CB /* SpacebarSwipeStore.swift */,
@@ -419,6 +432,7 @@
 				2A00000000000000000000F1 /* TypingRig.swift */,
 				2A00000000000000000000F2 /* FastTypingTests.swift */,
 				2A0000000000000000000FF9 /* BanglishConverterTests.swift */,
+				2A0000000000000000000FFA /* VoicePolisherTests.swift */,
 				2A00000000000000000000F3 /* CompositionIntegrityTests.swift */,
 				2A00000000000000000000F4 /* CheatSheetTests.swift */,
 				2A00000000000000000000F5 /* RidmikConformanceTests.swift */,
@@ -577,8 +591,11 @@
 			buildActionMask = 2147483647;
 			files = (
 				1A00000000000000000002B7 /* VoiceTypingSection.swift in Sources */,
+				1A00000000000000000002BE /* VoicePolishView.swift in Sources */,
 				1A00000000000000000002BB /* VoiceSetupView.swift in Sources */,
 				1A00000000000000000002B0 /* VoiceTyping.swift in Sources */,
+				1A00000000000000000002BD /* VoicePolisher.swift in Sources */,
+				1A00000000000000000002BC /* VoicePolishSettings.swift in Sources */,
 				1A00000000000000000002B1 /* Motion.swift in Sources */,
 				1A00000000000000000002B2 /* VoicePanelView.swift in Sources */,
 				1A00000000000000000002B3 /* VoiceTypingState.swift in Sources */,
@@ -634,6 +651,8 @@
 			buildActionMask = 2147483647;
 			files = (
 				1B00000000000000000002B0 /* VoiceTyping.swift in Sources */,
+				1B00000000000000000002BD /* VoicePolisher.swift in Sources */,
+				1B00000000000000000002BC /* VoicePolishSettings.swift in Sources */,
 				1B00000000000000000002B1 /* Motion.swift in Sources */,
 				1B00000000000000000002B2 /* VoicePanelView.swift in Sources */,
 				1B00000000000000000002B3 /* VoiceTypingState.swift in Sources */,
@@ -685,6 +704,7 @@
 				1C00000000000000000000F1 /* TypingRig.swift in Sources */,
 				1C00000000000000000000F2 /* FastTypingTests.swift in Sources */,
 				1C0000000000000000000FF9 /* BanglishConverterTests.swift in Sources */,
+				1C0000000000000000000FFA /* VoicePolisherTests.swift in Sources */,
 				1C00000000000000000000F3 /* CompositionIntegrityTests.swift in Sources */,
 				1C00000000000000000000F4 /* CheatSheetTests.swift in Sources */,
 				1C00000000000000000000F5 /* RidmikConformanceTests.swift in Sources */,

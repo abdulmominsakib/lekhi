@@ -368,7 +368,7 @@ struct FullAccessCallout: View {
                 .font(.system(size: 12, design: .rounded))
                 .foregroundStyle(.secondary)
 
-            Text("Lekhi still makes no network requests and collects nothing — it has no networking code at all.")
+            Text("Lekhi still collects nothing. It uses the internet for one thing, AI Clean-up of voice typing, and only if you turn that on.")
                 .font(.system(size: 12))
                 .foregroundStyle(.secondary)
 
@@ -392,7 +392,7 @@ struct EngineInfoView: View {
                 LabeledContent("Transliteration Engine") { Text("Riti (Avro Phonetic)") }
                 LabeledContent("Open Source Base") { Text("OpenBangla / Lekho") }
                 LabeledContent("Dictionary Words") { Text("150,000+") }
-                LabeledContent("Security & Privacy") { Text("100% Offline, Zero Telemetry") }
+                LabeledContent("Security & Privacy") { Text("Offline by Default, Zero Telemetry") }
                 LabeledContent("App License") { Text("MIT License") }
                 LabeledContent("Engine License") { Text("MPL-2.0") }
             } header: {
@@ -431,7 +431,7 @@ struct EngineInfoView: View {
             }
 
             Section {
-                Text("Lekhi is a standalone, privacy-first mechanical Bangla keyboard for iOS. All transliteration, dictionary lookups, and autocorrect operations execute entirely on your device with zero data transmission.")
+                Text("Lekhi is a standalone, privacy-first mechanical Bangla keyboard for iOS. All transliteration, dictionary lookups, and autocorrect operations execute entirely on your device. Only AI Clean-up, which is off until you set it up, sends text anywhere: what you voice type, to the provider you choose.")
                     .font(.system(size: 14))
                     .foregroundStyle(.secondary)
             } header: {

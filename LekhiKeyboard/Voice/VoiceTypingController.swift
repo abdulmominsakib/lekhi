@@ -31,6 +31,7 @@ final class VoiceTypingController {
     private var transcriber: BanglaTranscriber?
     private var isRecording = false
     private var generation = 0
+    private var polishing: Task<String, Error>?
     private var savedCategory: AVAudioSession.Category?
     private var limitTimer: Timer?
     private var failureClear: DispatchWorkItem?
@@ -123,6 +124,7 @@ final class VoiceTypingController {
 
     func cancel() {
         generation += 1
+        polishing?.cancel()
         limitTimer?.invalidate()
         failureClear?.cancel()
         let transcriber = self.transcriber
@@ -180,17 +182,18 @@ final class VoiceTypingController {
             }
             self.transcriber = nil
             Task {
-                var text = await transcriber.finish().trimmingCharacters(in: .whitespacesAndNewlines)
+                let heard = await transcriber.finish().trimmingCharacters(in: .whitespacesAndNewlines)
                 guard run == generation else { return }
-                if !text.isEmpty, wantsBengaliScript?() == true {
-                    text = await Self.bengali(text)
-                    guard run == generation else { return }
-                }
+                let (text, problem) = await written(heard)
+                guard run == generation else { return }
                 state.phase = .idle
                 state.transcript = ""
                 state.level = 0
                 if !text.isEmpty {
                     onText?(text)
+                }
+                if let problem {
+                    fail("\(problem). Typed without it.")
                 }
             }
         case .failed(let message, let denied):
@@ -211,6 +214,30 @@ final class VoiceTypingController {
                 fail("The microphone couldn't start. \(message)")
             }
         }
+    }
+
+    /// What to type for the Banglish that was `heard`: cleaned up by the
+    /// user's AI model if they set one up, otherwise — or if that fails, with
+    /// the reason — worked out on the iPhone. A dictation is never lost to it.
+    private func written(_ heard: String) async -> (text: String, problem: String?) {
+        guard !heard.isEmpty else { return ("", nil) }
+        let bengali = wantsBengaliScript?() == true
+        let run = generation
+        var problem: String?
+        if let polisher = VoicePolisher.current() {
+            let script: VoicePolisher.Script = bengali
+                ? .bangla(bengaliDigits: BengaliDigitStore.current())
+                : .banglish
+            let request = Task { try await polisher.polish(heard, as: script) }
+            polishing = request
+            do {
+                return (try await request.value, nil)
+            } catch {
+                problem = ((error as? VoicePolishError) ?? .offline).message
+            }
+            guard run == generation else { return ("", nil) }
+        }
+        return (bengali ? await Self.bengali(heard) : heard, problem)
     }
 
     /// `banglish` in Bengali script, worked out off the main thread: the

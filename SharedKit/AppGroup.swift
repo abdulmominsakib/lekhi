@@ -61,9 +61,10 @@ public func postSettingsChanged() {
 
 /// Whether the keyboard extension has been granted "Allow Full Access".
 ///
-/// Lekhi asks for it for one reason: iOS does not let a custom keyboard drive
-/// the Taptic Engine without it, so `UIFeedbackGenerator` silently does
-/// nothing. Only the extension can answer the question, so it records the
+/// Lekhi asks for it because iOS does not let a custom keyboard drive the
+/// Taptic Engine (`UIFeedbackGenerator` silently does nothing) or record for
+/// voice typing without it. It also allows the network, which only
+/// `VoicePolisher` uses, once the user has set it up. Only the extension can answer the question, so it records the
 /// answer here for the host app's settings screen to read.
 public enum FullAccessStatus: String, Sendable {
     /// The keyboard has not run since install, so it has not reported yet.

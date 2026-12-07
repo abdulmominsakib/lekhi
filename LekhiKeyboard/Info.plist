@@ -4,6 +4,13 @@
 <dict>
     <key>NSMicrophoneUsageDescription</key>
     <string>Lekhi listens only while you voice type, and turns what you say into text on this iPhone. Audio never leaves it.</string>
+    <key>NSAppTransportSecurity</key>
+    <dict>
+        <key>NSAllowsLocalNetworking</key>
+        <true/>
+    </dict>
+    <key>NSLocalNetworkUsageDescription</key>
+    <string>Lekhi connects to an AI server on your network only if you enter its address for AI Clean-up.</string>
     <key>CFBundleDevelopmentRegion</key>
     <string>en</string>
     <key>CFBundleDisplayName</key>

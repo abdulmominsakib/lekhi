@@ -14,6 +14,7 @@ struct VoiceTypingSection: View {
     @State private var enabled = VoiceTypingStore.isEnabled()
     @State private var microphone = MicrophonePermission.current
     @State private var model: ModelState = .checking
+    @State private var polishing = VoicePolishStore.current().isEnabled
     @Environment(\.scenePhase) private var scenePhase
 
     private enum ModelState: Equatable {
@@ -36,6 +37,16 @@ struct VoiceTypingSection: View {
                 if enabled {
                     microphoneRow
                     modelRow
+                    NavigationLink {
+                        VoicePolishView()
+                    } label: {
+                        LabeledContent {
+                            Text(polishing ? "On" : "Off")
+                        } label: {
+                            Label("AI Clean-up", systemImage: "sparkles")
+                        }
+                    }
+                    .onAppear { polishing = VoicePolishStore.current().isEnabled }
                 }
             } else {
                 Label("Voice typing needs iOS 26 or later.", systemImage: "mic.slash")
@@ -44,7 +55,7 @@ struct VoiceTypingSection: View {
         } header: {
             Text("Voice Typing")
         } footer: {
-            Text("Tap the microphone in the suggestion bar and speak Bangla. In the Avro and Probhat layouts Lekhi types it in Bangla, like “আমি ভালো আছি”; in English, in Banglish, like “ami bhalo achi”. Speech is recognised on this iPhone by Apple's Bangla model, and audio never leaves it. Needs Full Access.")
+            Text("Tap the microphone in the suggestion bar and speak Bangla. In the Avro and Probhat layouts Lekhi types it in Bangla, like “আমি ভালো আছি”; in English, in Banglish, like “ami bhalo achi”. Speech is recognised on this iPhone by Apple's Bangla model, and audio never leaves it. AI Clean-up can make the text more precise with an AI model you choose. Needs Full Access.")
         }
         .task { await refreshModel() }
         .onChange(of: scenePhase) { _, phase in

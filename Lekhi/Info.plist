@@ -15,6 +15,13 @@
             </array>
         </dict>
     </array>
+    <key>NSAppTransportSecurity</key>
+    <dict>
+        <key>NSAllowsLocalNetworking</key>
+        <true/>
+    </dict>
+    <key>NSLocalNetworkUsageDescription</key>
+    <string>Lekhi connects to an AI server on your network only if you enter its address for AI Clean-up.</string>
     <key>CFBundleDevelopmentRegion</key>
     <string>en</string>
     <key>ITSAppUsesNonExemptEncryption</key>

@@ -14,7 +14,7 @@
 [![Platform: iOS 17+](https://img.shields.io/badge/Platform-iOS%2017.0+-orange.svg)](https://apple.com/ios)
 [![Swift: 5.10+](https://img.shields.io/badge/Swift-5.10+-red.svg)](https://swift.org)
 [![Engine: OpenBangla/riti](https://img.shields.io/badge/Engine-OpenBangla%2Friti%20(MPL--2.0)-success.svg)](https://github.com/OpenBangla/riti)
-[![Privacy: 100% Offline](https://img.shields.io/badge/Privacy-100%25%20Offline%20%26%20Zero%20Telemetry-brightgreen.svg)](https://momin.pro/lekhi-privacy-policy)
+[![Privacy: Offline by Default](https://img.shields.io/badge/Privacy-Offline%20by%20Default%20%26%20Zero%20Telemetry-brightgreen.svg)](https://momin.pro/lekhi-privacy-policy)
 
 **An open-source, privacy-first, tactile 3D mechanical Avro Phonetic Bangla keyboard built natively for iPhone.**
 
@@ -30,6 +30,7 @@
 - **🔊 Tactile 3D Mechanical Keycaps & Audio**: Authentic mechanical switch sound profiles (**Blue Switch (Clicky)**, **Brown Switch (Tactile)**, **Red Switch (Linear)**, **Black Switch**, and **Cream Switch**).
 - **📳 Haptic Touch Engine**: Responsive, finely-tuned physical vibration for every keystroke with adjustable intensity (**Light**, **Medium**, **Strong**). Requires **Allow Full Access** — iOS does not let a custom keyboard drive the Taptic Engine without it.
 - **🎙️ Bangla Voice Typing (Banglish)**: Tap the microphone in the suggestion bar and speak Bangla — Lekhi types it in Bangla script in the Avro and Probhat layouts (**আমি ভালো আছি**), and in Banglish in English (`ami bhalo achi`), the way a lot of people already chat. Speech is recognised on the iPhone by Apple's own Bangla model; audio never leaves the device. Needs iOS 26 or later and **Allow Full Access**.
+- **✨ AI Clean-up (optional)**: Let an AI model fix misheard words, spelling and punctuation in what you voice type. Use [OpenRouter](https://openrouter.ai) (Claude Haiku 5.5 by default) or any OpenAI-compatible endpoint, including one on your own network, with your own key. Pick the model, edit the prompt, write new ones, or add your own instructions on top. Off until you turn it on; only the dictated text is sent, never audio, and Lekhi types its own version if the model can't be reached.
 - **🔍 Apple-Style Keypress Highlight & Popups**: Native elevated character preview magnification balloons and active keypress depression on touch-down.
 - **📐 Adjustable Keyboard Height**: 5 calibrated ergonomic height options (**Compact**, **Standard**, **Medium Tall**, **Tall**, and **Extra Tall**) to fit any screen size or thumb reach.
 - **📚 150,000+ Word Dictionary & Smart Autocorrect**: On-device candidate suggestions with a three-card suggestion bar.
@@ -38,7 +39,7 @@
 - **📖 Integrated Avro Cheat Sheet**: Searchable reference guide for Vowels (স্বরবর্ণ), Consonants (ব্যঞ্জনবর্ণ), Kar (কার), and Conjuncts (যুক্তবর্ণ).
 - **⚡ Bangla Typing Speed Test**: Built-in speed typing practice game with live Words-Per-Minute (WPM), accuracy tracking, and time metrics.
 - **🎨 Premium Theme Collection**: Classic Mechanical (Light), Onyx Mechanical (Dark), Pure AMOLED Black, Retro 80s Beige, and automatic iOS system appearance.
-- **🛡️ 100% Offline & Private**: Zero network requests and zero telemetry. Lekhi asks for **Allow Full Access** only so iOS will let it drive the Taptic Engine for key vibrations and use the microphone for voice typing — it contains no networking code at all, and every keystroke stays on your device.
+- **🛡️ Offline & Private by Default**: Zero telemetry, and no network requests unless you turn on AI Clean-up. Lekhi asks for **Allow Full Access** only so iOS will let it drive the Taptic Engine for key vibrations and use the microphone for voice typing. Every keystroke stays on your device.
 
 ---
 
@@ -136,8 +137,8 @@ Select the **Lekhi** scheme and choose your target simulator or connected iOS de
 ## 🔒 Privacy Guarantee
 
 Lekhi is built with strict privacy principles:
-- **No Network Permissions**: Lekhi has zero internet access capabilities.
-- **Full Access, and what it is used for**: `RequestsOpenAccess` is `true`, which iOS requires before a custom keyboard can drive the Taptic Engine for key vibrations or record from the microphone for voice typing. It is not used for anything else: Lekhi makes no requests of its own, so nothing you type or say can leave your device. The microphone is on only while you voice type, and speech is turned into text on the iPhone by Apple's Bangla model, which iOS downloads once. Declining only turns off vibrations and voice typing — typing, suggestions and your settings all work without it.
+- **No network use by default**: The only code in Lekhi that uses the network is AI Clean-up for voice typing ([`VoicePolisher.swift`](SharedKit/VoicePolisher.swift)), and it is off until you turn it on and set up a provider. It then sends the text of each dictation, with your prompt, straight to the provider you chose, under that provider's privacy policy. It never sends audio or anything you type on the keys. Your API key is kept in the iPhone's Keychain.
+- **Full Access, and what it is used for**: `RequestsOpenAccess` is `true`, which iOS requires before a custom keyboard can drive the Taptic Engine for key vibrations or record from the microphone for voice typing. It is not used for anything else, apart from AI Clean-up if you turn it on. The microphone is on only while you voice type, and speech is turned into text on the iPhone by Apple's Bangla model, which iOS downloads once. Declining only turns off vibrations and voice typing — typing, suggestions and your settings all work without it.
 - **Zero Keystroke Logging**: Your keystrokes never leave your phone's memory.
 - **Zero Analytics / Telemetry**: No third-party SDKs or tracking pixels.
 
@@ -151,6 +152,7 @@ Read the full [Privacy Policy](https://momin.pro/lekhi-privacy-policy).
 - **OpenBangla/riti**: Transliteration engine licensed under the **[Mozilla Public License 2.0 (MPL-2.0)](https://github.com/OpenBangla/riti)**.
 - **Lekho (macOS)**: Original macOS reference keyboard by Abdur Rahim ([ARahim3/Lekho](https://github.com/ARahim3/Lekho)).
 - **Hex**: In-keyboard voice recording approach and the suggestion bar's motion style, after [anomalyco/hex](https://github.com/anomalyco/hex) (MIT).
+- **Handy**: Design of AI Clean-up, after [cjpais/Handy](https://github.com/cjpais/Handy) (MIT).
 
 ---
 
