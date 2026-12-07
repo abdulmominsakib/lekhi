@@ -206,11 +206,11 @@ public struct VoicePolisher: Sendable {
     /// The models the endpoint offers, for the picker.
     public func models() async throws -> [VoicePolishModel] {
         guard let base = settings.baseURL else { throw VoicePolishError.notSetUp }
-        var url = base.appending(path: "models")
-        if settings.provider == .anthropic {
-            // It lists 20 at a time otherwise.
-            url.append(queryItems: [URLQueryItem(name: "limit", value: "1000")])
-        }
+        let listURL = base.appending(path: "models")
+        // Anthropic lists 20 at a time otherwise.
+        let url = settings.provider == .anthropic
+            ? listURL.appending(queryItems: [URLQueryItem(name: "limit", value: "1000")])
+            : listURL
         let data = try await withDeadline(20) { try await send(request(url)) }
         let list = try JSONDecoder().decodeReply(ModelList.self, from: data)
         let openAI = settings.provider == .openAI

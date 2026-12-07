@@ -228,6 +228,7 @@ final class VoiceTypingController {
             let script: VoicePolisher.Script = bengali
                 ? .bangla(bengaliDigits: BengaliDigitStore.current())
                 : .banglish
+            state.phase = .polishing
             let request = Task { try await polisher.polish(heard, as: script) }
             polishing = request
             do {

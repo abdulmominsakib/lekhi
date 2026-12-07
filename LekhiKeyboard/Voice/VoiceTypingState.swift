@@ -20,6 +20,8 @@ public final class VoiceTypingState {
         case listening
         /// Done was tapped; the model is settling the last words.
         case finishing
+        /// AI clean-up is rewriting what was heard.
+        case polishing
         case failed(String)
     }
 

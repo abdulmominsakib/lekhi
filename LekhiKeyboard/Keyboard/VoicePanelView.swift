@@ -3,7 +3,8 @@
 //  LekhiKeyboard
 //
 //  Takes the suggestion bar's place while voice typing: ✕ on the left, a
-//  wave that moves with your voice in the middle, ✓ on the right. The words
+//  wave that moves with your voice in the middle, ✓ on the right. While AI
+//  clean-up works on the text, a purple shimmer and a sparkle show it. The words
 //  appear in the document when you finish, not here. The keys stay where
 //  they are, so typing can carry on the moment it ends.
 //
@@ -38,13 +39,14 @@ struct VoicePanelView: View {
 
     // MARK: Middle
 
-    private enum CenterKind: Equatable { case message, wave, failure }
+    private enum CenterKind: Equatable { case message, wave, cleanUp, failure }
 
     private var centerKind: CenterKind {
         switch voice.phase {
         case .idle, .preparing: return .message
         case .failed: return .failure
         case .listening, .finishing: return .wave
+        case .polishing: return .cleanUp
         }
     }
 
@@ -82,17 +84,24 @@ struct VoicePanelView: View {
             .transition(Motion.inPlace(reduceMotion))
             .accessibilityElement()
             .accessibilityLabel(voice.phase == .finishing ? "Typing what you said" : "Listening")
+        case .polishing:
+            CleanUpShimmer(animated: !reduceMotion)
+                .padding(.horizontal, 4)
+                .transition(Motion.inPlace(reduceMotion))
+                .accessibilityElement()
+                .accessibilityLabel("Cleaning up with AI")
         }
     }
 
     // MARK: Trailing
 
-    private enum TrailingKind: Equatable { case none, spinner, done }
+    private enum TrailingKind: Equatable { case none, spinner, sparkle, done }
 
     private var trailingKind: TrailingKind {
         switch voice.phase {
         case .listening: return .done
         case .preparing, .finishing: return .spinner
+        case .polishing: return .sparkle
         case .idle, .failed: return .none
         }
     }
@@ -109,6 +118,13 @@ struct VoicePanelView: View {
             ProgressView()
                 .controlSize(.small)
                 .tint(palette.candidateText)
+                .transition(Motion.inPlace(reduceMotion))
+        case .sparkle:
+            Image(systemName: "sparkles")
+                .font(.system(size: 17, weight: .semibold))
+                .foregroundStyle(CleanUpShimmer.purple)
+                .symbolEffect(.pulse, options: .repeating, isActive: !reduceMotion)
+                .accessibilityHidden(true)
                 .transition(Motion.inPlace(reduceMotion))
         case .none:
             Color.clear
@@ -209,5 +225,70 @@ private struct SpeakingWave: View {
                 with: .color(color.opacity(opacity))
             )
         }
+    }
+}
+
+/// AI clean-up at work: low bars shading from purple to pink, with a glow
+/// that keeps sweeping across them, so it can't be mistaken for listening.
+///
+/// Under Reduce Motion the bars stay still.
+struct CleanUpShimmer: View {
+    let animated: Bool
+
+    static let purple = Color(red: 127 / 255, green: 119 / 255, blue: 221 / 255)
+    private static let pink = (red: 212.0 / 255, green: 83.0 / 255, blue: 126.0 / 255)
+
+    private static let barWidth: CGFloat = 3
+    private static let spacing: CGFloat = 3
+    private static let minHeight: CGFloat = 3
+    /// Seconds for the glow to cross the bar once.
+    private static let sweep: Double = 2.3
+
+    var body: some View {
+        TimelineView(.animation(minimumInterval: 1 / 60, paused: !animated)) { timeline in
+            let time = animated ? timeline.date.timeIntervalSinceReferenceDate : 0
+            Canvas { context, size in
+                draw(in: &context, size: size, time: time)
+            }
+        }
+        .frame(height: 30)
+        .accessibilityHidden(true)
+    }
+
+    private func draw(in context: inout GraphicsContext, size: CGSize, time: TimeInterval) {
+        let step = Self.barWidth + Self.spacing
+        let count = max(1, Int((size.width + Self.spacing) / step))
+        let used = CGFloat(count) * step - Self.spacing
+        let originX = (size.width - used) / 2
+        let maxHeight = size.height
+        // The glow starts just off the left and leaves just off the right.
+        let center = animated ? time.truncatingRemainder(dividingBy: Self.sweep) / Self.sweep * 1.4 - 0.2 : 0.5
+
+        for i in 0..<count {
+            let position = count > 1 ? CGFloat(i) / CGFloat(count - 1) : 0.5
+            let envelope = pow(sin(position * .pi), 1.6)
+            let glow = animated ? exp(-pow((Double(position) - center) / 0.09, 2)) : 0.4
+
+            let height = Self.minHeight + 2 * envelope + maxHeight * 0.55 * envelope * CGFloat(glow)
+            let rect = CGRect(
+                x: originX + CGFloat(i) * step,
+                y: (maxHeight - height) / 2,
+                width: Self.barWidth,
+                height: height
+            )
+            context.fill(
+                Path(roundedRect: rect, cornerRadius: Self.barWidth / 2),
+                with: .color(Self.shade(at: Double(position)).opacity(0.25 + 0.75 * glow))
+            )
+        }
+    }
+
+    /// Purple on the left to pink on the right.
+    private static func shade(at t: Double) -> Color {
+        Color(
+            red: 127 / 255 + (pink.red - 127 / 255) * t,
+            green: 119 / 255 + (pink.green - 119 / 255) * t,
+            blue: 221 / 255 + (pink.blue - 221 / 255) * t
+        )
     }
 }
