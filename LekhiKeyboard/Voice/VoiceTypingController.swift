@@ -67,6 +67,7 @@ final class VoiceTypingController {
         Task {
             switch await BanglaSpeechModel.status() {
             case .unsupported:
+                guard run == generation else { return }
                 fail("Bangla voice typing isn't available on this iPhone.")
                 return
             case .notInstalled, .downloading:

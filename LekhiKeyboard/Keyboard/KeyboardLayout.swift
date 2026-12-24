@@ -167,9 +167,10 @@ public enum KeyboardLayoutFactory {
     public static func digitPad(
         style: HostKeyboardContext,
         layout: Layout,
-        showsGlobeKey: Bool
+        showsGlobeKey: Bool,
+        bengaliDigits: Bool = BengaliDigitStore.current()
     ) -> [KeyRow] {
-        let useBengaliLabels = layout != .english && BengaliDigitStore.current()
+        let useBengaliLabels = layout != .english && bengaliDigits
         let digitLabels = useBengaliLabels
             ? Array("১২৩৪৫৬৭৮৯০")
             : Array("1234567890")
@@ -230,8 +231,12 @@ public enum KeyboardLayoutFactory {
     ///
     /// Avro/Probhat show Bengali digit labels when the Bengali numerals setting
     /// is on; key actions stay ASCII `0`–`9` so `BengaliDigitInput` can convert.
-    public static func numbers(showsGlobeKey: Bool, layout: Layout) -> [KeyRow] {
-        let useBengaliLabels = layout != .english && BengaliDigitStore.current()
+    public static func numbers(
+        showsGlobeKey: Bool,
+        layout: Layout,
+        bengaliDigits: Bool = BengaliDigitStore.current()
+    ) -> [KeyRow] {
+        let useBengaliLabels = layout != .english && bengaliDigits
         let labels = useBengaliLabels ? "১২৩৪৫৬৭৮৯০" : "1234567890"
         let actions = "1234567890"
         let row1 = KeyRow(id: "numbers-row-0", keys: zip(labels, actions).enumerated().map { i, pair in

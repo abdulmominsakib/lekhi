@@ -150,8 +150,10 @@ public struct EmojiPickerView: View {
     // MARK: - Grid (exactly 4 rows visible, Apple-sized glyphs)
 
     private var emojiScrollView: some View {
-        ScrollView(.vertical, showsIndicators: false) {
-            if displayedEmojis.isEmpty {
+        let emojis = displayedEmojis
+
+        return ScrollView(.vertical, showsIndicators: false) {
+            if emojis.isEmpty {
                 VStack(spacing: 6) {
                     Text(isSearching ? "No emojis found" : "No Recent Emoji")
                         .font(.system(size: 14, weight: .medium))
@@ -162,7 +164,7 @@ public struct EmojiPickerView: View {
                 .frame(height: height.emojiGridViewportHeight)
             } else {
                 LazyVGrid(columns: columns, spacing: height.emojiRowSpacing) {
-                    ForEach(displayedEmojis) { item in
+                    ForEach(emojis) { item in
                         Button {
                             insertEmoji(item.emoji)
                         } label: {
@@ -278,6 +280,8 @@ public struct EmojiSearchHeaderView: View {
     }
 
     public var body: some View {
+        let results = results
+
         VStack(spacing: 6) {
             HStack(spacing: 8) {
                 Image(systemName: "magnifyingglass")

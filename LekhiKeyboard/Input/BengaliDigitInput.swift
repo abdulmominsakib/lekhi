@@ -18,9 +18,9 @@ public enum BengaliDigitInput {
 
     /// If `c` is an ASCII digit and Bengali digit mode is enabled, return its Bengali equivalent.
     public static func bengaliDigit(for c: Character) -> Character? {
-        guard BengaliDigitStore.current() else { return nil }
         guard let scalar = c.unicodeScalars.first,
-              scalar.value >= 0x30, scalar.value <= 0x39 else {
+              scalar.value >= 0x30, scalar.value <= 0x39,
+              BengaliDigitStore.current() else {
             return nil
         }
         return bengaliDigits[Int(scalar.value - 0x30)]

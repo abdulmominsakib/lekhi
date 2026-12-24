@@ -148,10 +148,10 @@ public final class KeyRouter {
 
     private func handleInsertText(_ text: String) -> KeyOutcome {
         // The chosen Bengali chunk is already in the document via
-        // direct-commit; just close the engine session and append.
-        if session?.hasActiveSession == true {
-            commitAndFinish()
-        }
+        // direct-commit; just close the session and append. English has no
+        // engine but still composes: left open, the word carried on past the
+        // inserted text, and a tapped suggestion deleted that text with it.
+        finishComposition()
         return .insert(text)
     }
 
@@ -347,7 +347,7 @@ public final class KeyRouter {
             session?.emojiSearchQuery.append(" ")
             return .none
         }
-        finishCompositionBeforeSeparator()
+        finishComposition()
         return .insert(" ")
     }
 
@@ -356,13 +356,14 @@ public final class KeyRouter {
             // Keep searching; return does not insert a newline into the host.
             return .none
         }
-        finishCompositionBeforeSeparator()
+        finishComposition()
         return .insert("\n")
     }
 
-    /// Space and Return end the word. The composing chunk is already in the
-    /// document under the direct-commit model, so this only freezes state.
-    private func finishCompositionBeforeSeparator() {
+    /// Space, Return and inserted text end the word. The composing chunk is
+    /// already in the document under the direct-commit model, so this only
+    /// freezes state.
+    private func finishComposition() {
         guard let session else { return }
         if session.layout == .english {
             session.resetComposing()

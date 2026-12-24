@@ -67,22 +67,6 @@ public enum PinnedKeywordsStore {
         set(defaults)
     }
 
-    /// Saved keywords that complete `typed`: longer words that start with it,
-    /// in favourites order. An exact hit is skipped — the engine already offers
-    /// the word itself, so repeating it in the bar would only take a slot.
-    public static func completions(of typed: String, in keywords: [String], limit: Int = 3) -> [String] {
-        let needle = typed.lowercased()
-        guard !needle.isEmpty, limit > 0 else { return [] }
-        var result: [String] = []
-        for keyword in keywords {
-            guard keyword.count > typed.count,
-                  keyword.lowercased().hasPrefix(needle) else { continue }
-            result.append(keyword)
-            if result.count == limit { break }
-        }
-        return result
-    }
-
     /// Trimmed keyword, or `nil` when it is empty or too long to be a keyword.
     public static func normalized(_ keyword: String) -> String? {
         let trimmed = keyword.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -98,6 +82,54 @@ public enum PinnedKeywordsStore {
             seen.insert(trimmed)
             result.append(trimmed)
             if result.count == maxCount { break }
+        }
+        return result
+    }
+}
+
+// MARK: - Completions
+
+/// A list of phrases prepared for prefix lookup on every keystroke.
+///
+/// Matching runs on Unicode scalars, not `hasPrefix`. Swift compares grapheme
+/// clusters, and a Bengali letter forms one with the sign after it, so
+/// "আসসাল" was not a prefix of "আসসালামু": the completion dropped out of the
+/// bar and came back with every other letter.
+public struct CompletionIndex {
+    public typealias Key = [Unicode.Scalar]
+
+    private let entries: [(phrase: String, key: Key)]
+
+    public init(_ phrases: [String]) {
+        entries = phrases.map { ($0, Self.key(for: $0)) }
+    }
+
+    /// Case-folded and precomposed, so text that only differs in how its
+    /// signs are encoded still matches.
+    public static func key(for text: String) -> Key {
+        Array(text.lowercased().precomposedStringWithCanonicalMapping.unicodeScalars)
+    }
+
+    /// Phrases longer than one of `typed` that start with it, in list order,
+    /// once at least `minimumShare` of the phrase has been typed.
+    public func completions(
+        of typed: [Key],
+        minimumShare: Double,
+        limit: Int,
+        excluding shown: Set<String> = []
+    ) -> [String] {
+        var result: [String] = []
+        for (phrase, key) in entries {
+            guard result.count < limit else { break }
+            let matches = typed.contains { prefix in
+                !prefix.isEmpty
+                    && key.count > prefix.count
+                    && Double(prefix.count) >= Double(key.count) * minimumShare
+                    && key.starts(with: prefix)
+            }
+            if matches, !shown.contains(phrase) {
+                result.append(phrase)
+            }
         }
         return result
     }

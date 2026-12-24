@@ -234,6 +234,51 @@ final class FastTypingTests: XCTestCase {
         XCTAssertFalse(history.hasLost(contextBeforeInput: nil, documentHasText: false))
     }
 
+    /// A chunk that opens with a vowel sign fuses with the letter before it
+    /// into one grapheme cluster. It is still in the document.
+    func testChunkOpeningWithAVowelSignIsNotLost() {
+        var history = ComposingHistory()
+        history.record("\u{09BE}")
+
+        XCTAssertFalse(history.hasLost(contextBeforeInput: "ক\u{09BE}", documentHasText: true))
+        XCTAssertTrue(history.hasLost(contextBeforeInput: "ক\u{09BF}", documentHasText: true))
+    }
+
+    // MARK: - Shift against a grid that has not redrawn
+
+    /// The key still carries the lower-case letter it was drawn with when
+    /// shift and the letter land together.
+    func testLetterStruckBeforeTheGridRedrawsStillGetsTheShift() {
+        let session = InputSession(layout: .avroPhonetic, mode: .phoneticFirst, pinnedKeywords: [])
+
+        session.isShifted = true
+        XCTAssertEqual(session.resolvingCase(of: .character("s")), .character("S"))
+
+        session.isShifted = false
+        XCTAssertEqual(session.resolvingCase(of: .character("S")), .character("s"))
+
+        session.isCapsLocked = true
+        XCTAssertEqual(session.resolvingCase(of: .character("s")), .character("S"))
+        XCTAssertEqual(session.resolvingCase(of: .character("।")), .character("।"))
+        XCTAssertEqual(session.resolvingCase(of: .space), .space)
+    }
+
+    // MARK: - English
+
+    /// The keyboard has no engine in English, and an emoji inserted mid-word
+    /// left the word open: a suggestion tapped later deleted the emoji.
+    func testInsertedTextEndsAnEnglishWord() {
+        let session = InputSession(layout: .english, mode: .phoneticFirst, pinnedKeywords: [])
+        let router = KeyRouter(session: session, engine: nil)
+
+        for letter in "hel" { router.route(.character(letter)) }
+        XCTAssertEqual(session.buffer, "hel")
+
+        XCTAssertEqual(router.route(.insertText("😀")), .insert("😀"))
+        XCTAssertEqual(session.buffer, "")
+        XCTAssertFalse(session.hasActiveSession)
+    }
+
     // MARK: - Deleting at speed
 
     func testBackspacingAWordAtSpeedEmptiesTheDocument() {

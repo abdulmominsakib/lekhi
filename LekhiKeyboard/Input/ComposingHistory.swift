@@ -54,8 +54,16 @@ public struct ComposingHistory: Equatable {
     /// Whether `contextBeforeInput` ends with something this composition put
     /// there — the chunk currently on screen, or an earlier one the host has
     /// not finished reporting.
+    ///
+    /// Also compared scalar by scalar: a chunk that opens with a vowel sign or
+    /// a hasanta fuses with the letter before it into one grapheme cluster,
+    /// and `hasSuffix`, which compares clusters, then misses a chunk that is
+    /// right there.
     public func recognises(_ contextBeforeInput: String) -> Bool {
-        chunks.contains { contextBeforeInput.hasSuffix($0) }
+        chunks.contains {
+            contextBeforeInput.hasSuffix($0)
+                || contextBeforeInput.unicodeScalars.reversed().starts(with: $0.unicodeScalars.reversed())
+        }
     }
 
     /// Whether the host's report says the word being composed is no longer in

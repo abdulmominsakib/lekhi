@@ -12,65 +12,71 @@ public enum EnglishSuggestionService {
 
     private static let checker = UITextChecker()
 
+    /// Answers for words already looked up. The same short prefixes come up
+    /// all the time, and backspacing asks for each one again. Main thread only.
+    private static var cache: [String: [String]] = [:]
+    private static let cacheLimit = 300
+
     /// Generate up to `limit` English word candidates for a given typed buffer.
     public static func suggestions(for rawBuffer: String, limit: Int = Suggestion.maxBarCount) -> [String] {
         let buffer = rawBuffer.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !buffer.isEmpty else { return [] }
+        guard !buffer.isEmpty, limit > 0 else { return [] }
 
-        let nsBuffer = buffer as NSString
-        let range = NSRange(location: 0, length: nsBuffer.length)
-
-        var results: [String] = []
-
-        // 1. Exact typed input is always a candidate option
-        results.append(buffer)
-
-        // 2. Fetch completions for partial word range
-        if let completions = checker.completions(forPartialWordRange: range, in: buffer, language: "en_US") {
-            for word in completions {
-                let match = matchCasing(source: buffer, target: word)
-                if !results.contains(where: { $0.lowercased() == match.lowercased() }) {
-                    results.append(match)
-                    if results.count >= limit { break }
-                }
-            }
-        }
-
-        // 3. If we still need more candidates, fetch spelling guesses
-        if results.count < limit {
-            if let guesses = checker.guesses(forWordRange: range, in: buffer, language: "en_US") {
-                for word in guesses {
-                    let match = matchCasing(source: buffer, target: word)
-                    if !results.contains(where: { $0.lowercased() == match.lowercased() }) {
-                        results.append(match)
-                        if results.count >= limit { break }
-                    }
-                }
-            }
-        }
-
-        // 4. Common words fallback if offline or no completions
-        if results.count < limit {
-            for word in commonEnglishWords where word.lowercased().hasPrefix(buffer.lowercased()) {
-                let match = matchCasing(source: buffer, target: word)
-                if !results.contains(where: { $0.lowercased() == match.lowercased() }) {
-                    results.append(match)
-                    if results.count >= limit { break }
-                }
-            }
-        }
-
-        return Array(results.prefix(limit))
+        let key = "\(limit):\(buffer)"
+        if let cached = cache[key] { return cached }
+        let results = lookUp(buffer, limit: limit)
+        if cache.count >= cacheLimit { cache.removeAll(keepingCapacity: true) }
+        cache[key] = results
+        return results
     }
 
+    private static func lookUp(_ buffer: String, limit: Int) -> [String] {
+        let range = NSRange(location: 0, length: (buffer as NSString).length)
+
+        // Exact typed input is always a candidate option
+        var results = [buffer]
+        var seen: Set<String> = [buffer]
+
+        func add(_ words: [String]) {
+            for word in words where results.count < limit {
+                let match = matchCasing(source: buffer, target: word)
+                if seen.insert(match).inserted { results.append(match) }
+            }
+        }
+
+        add(checker.completions(forPartialWordRange: range, in: buffer, language: "en_US") ?? [])
+
+        // Spelling guesses are the slowest part of a keystroke by far, and a
+        // word that is already spelled right has nothing to correct.
+        if results.count < limit, isMisspelled(buffer, range: range) {
+            add(checker.guesses(forWordRange: range, in: buffer, language: "en_US") ?? [])
+        }
+
+        // Common words fallback if offline or no completions
+        if results.count < limit {
+            let prefix = buffer.lowercased()
+            add(commonEnglishWords.filter { $0.lowercased().hasPrefix(prefix) })
+        }
+
+        return results
+    }
+
+    private static func isMisspelled(_ word: String, range: NSRange) -> Bool {
+        checker.rangeOfMisspelledWord(
+            in: word, range: range, startingAt: 0, wrap: false, language: "en_US"
+        ).location != NSNotFound
+    }
+
+    /// Follow the capitals the user typed, and otherwise leave the word as the
+    /// dictionary spells it: lowercasing it offered "i'm" and "bangladesh".
     private static func matchCasing(source: String, target: String) -> String {
         guard let first = source.first else { return target }
-        if source.allSatisfy({ $0.isUppercase }) && source.count > 1 {
+        if source.count > 1, source.allSatisfy({ $0.isUppercase }) {
             return target.uppercased()
         } else if first.isUppercase {
-            return target.prefix(1).uppercased() + target.dropFirst().lowercased()
+            return target.prefix(1).uppercased() + target.dropFirst()
         }
-        return target.lowercased()
+        return target
     }
 
     private static let commonEnglishWords: [String] = [

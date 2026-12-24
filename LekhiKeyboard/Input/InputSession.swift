@@ -27,6 +27,7 @@ public final class InputSession {
     public var showCharacterPreview: Bool
     public var spacebarSwipeEnabled: Bool
     public var showKeyHints: Bool
+    public var bengaliDigits: Bool = BengaliDigitStore.current()
 
     /// Whether this keyboard has to draw its own input-mode switcher. iOS
     /// answers through `UIInputViewController.needsInputModeSwitchKey`; on
@@ -97,66 +98,63 @@ public final class InputSession {
         return committedBengali.isEmpty ? preEditText : committedBengali
     }
 
-    /// Saved favourites that complete the word being composed, in favourites
-    /// order. Shown ahead of the engine's candidates so a phrase the user saved
-    /// ("আসসালামু আলাইকুম") is one tap away once its beginning is typed.
-    public var savedWordMatches: [String] {
-        let typed = typedForCompletion
-        return PinnedKeywordsStore.completions(of: typed, in: pinnedKeywords, limit: .max)
-            .filter { Self.isWorthCompleting($0, from: typed) }
-            .prefix(3)
-            .map { $0 }
-    }
-
     /// Share of a phrase that has to be typed before it is offered as a
     /// completion. Below this the bar filled with phrases that only shared a
     /// first letter with the word — আ alone offered আসসালামু আলাইকুম — which
-    /// read as noise rather than help.
+    /// read as noise rather than help. Measured in Unicode scalars so a vowel
+    /// sign counts as typed progress, the same way it took a keystroke.
     static let minimumTypedShare = 0.25
-
-    /// Whether `typed` covers enough of `phrase` to suggest it. Measured in
-    /// Unicode scalars so a vowel sign counts as typed progress, the same way
-    /// it took a keystroke.
-    static func isWorthCompleting(_ phrase: String, from typed: String) -> Bool {
-        let total = phrase.unicodeScalars.count
-        guard total > 0 else { return false }
-        return Double(typed.unicodeScalars.count) / Double(total) >= minimumTypedShare
-    }
-
-    /// Built-in everyday phrases that complete the word being composed.
-    ///
-    /// Offered *after* the engine's candidates, not before: favourites ahead
-    /// of the engine are the user's own choice, but a built-in list there
-    /// would push the reading actually in the document off the visible bar on
-    /// every short prefix — আ alone completes to half the list.
-    ///
-    /// Matched against every Bangla reading in the bar, not only the one in
-    /// the document: in phonetic-first mode `ami` is written অমি, while the
-    /// word meant — and the start of "আমি ভালো আছি" — is the engine's আমি.
-    public var commonPhraseMatches: [String] {
-        guard layout != .english else { return [] }
-        let shown = Set(savedWordMatches + candidates)
-        let prefixes = ([typedForCompletion] + candidates)
-            .filter { !$0.isEmpty && Self.usesBengaliScript($0) }
-        guard !prefixes.isEmpty else { return [] }
-
-        var matches: [String] = []
-        for phrase in CommonPhrases.bangla where !shown.contains(phrase) {
-            guard prefixes.contains(where: {
-                phrase.count > $0.count && phrase.hasPrefix($0) && Self.isWorthCompleting(phrase, from: $0)
-            }) else { continue }
-            matches.append(phrase)
-            if matches.count == CommonPhrases.maxCompletions { break }
-        }
-        return matches
-    }
 
     /// The full list the suggestion bar shows while composing: favourite
     /// completions, the engine's candidates, then built-in completions. The
     /// bar scrolls, so all of them are reachable.
-    public var barCandidates: [String] {
-        savedWordMatches + candidates + commonPhraseMatches
+    public struct BarContents: Equatable {
+        /// Saved favourites that complete the word being composed, in
+        /// favourites order. Shown ahead of the engine's candidates so a phrase
+        /// the user saved ("আসসালামু আলাইকুম") is one tap away once its
+        /// beginning is typed.
+        public let savedWords: [String]
+        public let candidates: [String]
+        /// Built-in everyday phrases that complete the word being composed.
+        ///
+        /// Offered *after* the engine's candidates, not before: favourites
+        /// ahead of the engine are the user's own choice, but a built-in list
+        /// there would push the reading actually in the document off the
+        /// visible bar on every short prefix.
+        public let commonPhrases: [String]
+
+        public var all: [String] { savedWords + candidates + commonPhrases }
     }
+
+    /// Worked out in one pass: the bar needs every part of it on every
+    /// keystroke, and scanning the favourites once per part added up.
+    public var barContents: BarContents {
+        let typed = typedForCompletion
+        let typedKey = CompletionIndex.key(for: typed)
+        let saved = pinnedCompletionIndex.completions(
+            of: [typedKey], minimumShare: Self.minimumTypedShare, limit: 3
+        )
+        guard layout != .english else {
+            return BarContents(savedWords: saved, candidates: candidates, commonPhrases: [])
+        }
+
+        // Matched against every Bangla reading in the bar, not only the one in
+        // the document: in phonetic-first mode `ami` is written অমি, while the
+        // word meant — and the start of "আমি ভালো আছি" — is the engine's আমি.
+        var prefixes = candidates.filter(Self.usesBengaliScript).map(CompletionIndex.key)
+        if Self.usesBengaliScript(typed) { prefixes.append(typedKey) }
+        let phrases = CommonPhrases.index.completions(
+            of: prefixes,
+            minimumShare: Self.minimumTypedShare,
+            limit: CommonPhrases.maxCompletions,
+            excluding: Set(saved + candidates)
+        )
+        return BarContents(savedWords: saved, candidates: candidates, commonPhrases: phrases)
+    }
+
+    public var savedWordMatches: [String] { barContents.savedWords }
+    public var commonPhraseMatches: [String] { barContents.commonPhrases }
+    public var barCandidates: [String] { barContents.all }
 
     /// Where a suggestion-bar tap lands: a saved keyword, or an index into the
     /// engine's `candidates` (the index `engine.commitCandidate` expects).
@@ -167,20 +165,31 @@ public final class InputSession {
 
     public func barChoice(at index: Int) -> BarChoice? {
         guard index >= 0 else { return nil }
-        let matches = savedWordMatches
-        if index < matches.count { return .savedWord(matches[index]) }
-        let engineIndex = index - matches.count
-        if engineIndex < candidates.count { return .engineCandidate(engineIndex) }
+        let bar = barContents
+        if index < bar.savedWords.count { return .savedWord(bar.savedWords[index]) }
+        let engineIndex = index - bar.savedWords.count
+        if engineIndex < bar.candidates.count { return .engineCandidate(engineIndex) }
         // A built-in phrase replaces the word exactly like a favourite does.
-        let phraseIndex = engineIndex - candidates.count
-        let phrases = commonPhraseMatches
-        guard phraseIndex < phrases.count else { return nil }
-        return .savedWord(phrases[phraseIndex])
+        let phraseIndex = engineIndex - bar.candidates.count
+        guard phraseIndex < bar.commonPhrases.count else { return nil }
+        return .savedWord(bar.commonPhrases[phraseIndex])
     }
 
     /// Favourite keywords shown in the suggestion bar while idle
     /// (before the user starts typing a word).
-    public var pinnedKeywords: [String]
+    public var pinnedKeywords: [String] {
+        didSet { cachedPinnedIndex = nil }
+    }
+
+    @ObservationIgnored private var cachedPinnedIndex: CompletionIndex?
+
+    private var pinnedCompletionIndex: CompletionIndex {
+        let keywords = pinnedKeywords
+        if let cachedPinnedIndex { return cachedPinnedIndex }
+        let index = CompletionIndex(keywords)
+        cachedPinnedIndex = index
+        return index
+    }
 
     /// Voice typing's state, observed apart from the candidates.
     public let voice = VoiceTypingState()
@@ -261,6 +270,19 @@ public final class InputSession {
     }
 
     // MARK: - Mutation helpers
+
+    /// Give a letter key the case shift calls for at the moment it is struck.
+    ///
+    /// The key's own action carries the case the grid was last *drawn* in. Two
+    /// thumbs landing shift and a letter in the same touch event, or taps that
+    /// queued up behind a busy main thread, arrive before the redraw and typed
+    /// the old case — in Avro a different letter altogether.
+    public func resolvingCase(of action: KeyAction) -> KeyAction {
+        guard case .character(let c) = action, layoutMode == .letters,
+              !hostKeyboardContext.isDigitPad, c.isASCII, c.isLetter else { return action }
+        let cased = isShifted || isCapsLocked ? c.uppercased() : c.lowercased()
+        return .character(Character(cased))
+    }
 
     /// Apply a freshly generated suggestion to the visible state.
     ///

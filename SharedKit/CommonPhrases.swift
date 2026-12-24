@@ -19,6 +19,8 @@ public enum CommonPhrases {
     /// bury the engine's candidates under a long tail.
     public static let maxCompletions = 6
 
+    public static let index = CompletionIndex(bangla)
+
     /// Ordered roughly by how often they're typed, which is the order
     /// completions appear in.
     public static let bangla: [String] = [

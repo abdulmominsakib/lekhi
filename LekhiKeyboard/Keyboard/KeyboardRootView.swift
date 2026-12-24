@@ -138,11 +138,12 @@ private struct CandidateBar: View {
 
     var body: some View {
         let showingPinned = session.isShowingPinnedKeywords
+        let bar = showingPinned ? nil : session.barContents
         // Saved-word completions sit ahead of the engine's candidates, so the
         // engine's selection has to shift by however many are showing.
-        let matchCount = showingPinned ? 0 : session.savedWordMatches.count
+        let matchCount = bar?.savedWords.count ?? 0
         SuggestionBarView(
-            candidates: showingPinned ? session.idleCandidates : session.barCandidates,
+            candidates: bar?.all ?? session.idleCandidates,
             rawBuffer: showingPinned ? "" : session.buffer,
             selectedIndex: showingPinned || session.selectedIndex < 0
                 ? -1
@@ -188,7 +189,8 @@ private struct KeyboardGrid: View {
                 return KeyboardLayoutFactory.digitPad(
                     style: host,
                     layout: layout,
-                    showsGlobeKey: showsGlobeKey
+                    showsGlobeKey: showsGlobeKey,
+                    bengaliDigits: session.bengaliDigits
                 )
             }
             switch layoutMode {
@@ -202,7 +204,8 @@ private struct KeyboardGrid: View {
             case .numbers:
                 return KeyboardLayoutFactory.numbers(
                     showsGlobeKey: showsGlobeKey,
-                    layout: layout
+                    layout: layout,
+                    bengaliDigits: session.bengaliDigits
                 )
             case .symbols:
                 return KeyboardLayoutFactory.symbols(showsGlobeKey: showsGlobeKey)

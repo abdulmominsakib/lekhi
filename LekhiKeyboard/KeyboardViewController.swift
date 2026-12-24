@@ -19,20 +19,31 @@ import SwiftUI
 /// has almost always already finished.
 private final class EngineLoader {
 
+    /// Shared by every loader, so an outgoing engine is freed before its
+    /// replacement loads. Two dictionaries in memory at once is a risk under a
+    /// keyboard extension's memory limit.
+    private static let queue = DispatchQueue(label: "com.lekhi.ios.engine", qos: .userInitiated)
+
     private let group = DispatchGroup()
     private let lock = NSLock()
     private var loaded: LekhiEngine?
     private var isFinished = false
+    private var isCancelled = false
 
     init(layout: Layout, mode: TypingMode) {
         group.enter()
-        DispatchQueue.global(qos: .userInitiated).async { [self] in
+        Self.queue.async { [self] in
+            defer { group.leave() }
+            lock.lock()
+            let isCancelled = isCancelled
+            lock.unlock()
+            // Swiped past this layout before its turn came.
+            guard !isCancelled else { return }
             let built = LekhiEngineFactory.make(layout: layout, mode: mode)
             lock.lock()
             loaded = built
             isFinished = true
             lock.unlock()
-            group.leave()
         }
     }
 
@@ -52,13 +63,19 @@ private final class EngineLoader {
         return isFinished ? loaded : nil
     }
 
+    /// Frees the engine without making the caller wait for one still loading:
+    /// this runs on the main thread, in the middle of a language swipe.
     func teardown() {
-        group.wait()
         lock.lock()
-        let engine = loaded
-        loaded = nil
+        isCancelled = true
         lock.unlock()
-        engine?.teardown()
+        Self.queue.async { [self] in
+            lock.lock()
+            let engine = loaded
+            loaded = nil
+            lock.unlock()
+            engine?.teardown()
+        }
     }
 }
 
@@ -204,6 +221,7 @@ final class KeyboardViewController: UIInputViewController {
         session.showCharacterPreview = CharacterPreviewStore.current()
         session.spacebarSwipeEnabled = SpacebarSwipeStore.current()
         session.showKeyHints = KeyHintStore.current()
+        session.bengaliDigits = BengaliDigitStore.current()
         session.pinnedKeywords = PinnedKeywordsStore.current()
         session.canSwitchLayouts = LayoutStore.enabled().count > 1
         updateGlobeKeyVisibility()
@@ -461,6 +479,7 @@ final class KeyboardViewController: UIInputViewController {
         session.showCharacterPreview = CharacterPreviewStore.current()
         session.spacebarSwipeEnabled = SpacebarSwipeStore.current()
         session.showKeyHints = KeyHintStore.current()
+        session.bengaliDigits = BengaliDigitStore.current()
         session.pinnedKeywords = PinnedKeywordsStore.current()
         session.canSwitchLayouts = LayoutStore.enabled().count > 1
         syncVoiceAvailability()
@@ -529,7 +548,6 @@ final class KeyboardViewController: UIInputViewController {
         commitActiveComposition()
         session.cycleLanguage(forward: forward)
         rebuildEngine()
-        HapticManager.shared.candidateSelected()
     }
 
     /// Take back the space the spacebar emitted on touch-down, now that the
@@ -624,7 +642,7 @@ final class KeyboardViewController: UIInputViewController {
         // No `unmarkText()` here: the direct-commit model never creates marked
         // text, and the call was one more round trip to the host per keystroke.
 
-        let outcome = router.route(action)
+        let outcome = router.route(session.resolvingCase(of: action))
 
         switch outcome {
         case .replaceComposing(let deleteCount, let insert):

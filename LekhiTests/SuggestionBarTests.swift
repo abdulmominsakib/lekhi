@@ -38,6 +38,16 @@ final class SuggestionBarTests: XCTestCase {
         XCTAssertLessThanOrEqual(words.count, Suggestion.maxBarCount)
     }
 
+    func testEnglishKeepsTheDictionarysCapitals() {
+        XCTAssertTrue(EnglishSuggestionService.suggestions(for: "i'").contains("I'm"))
+        XCTAssertTrue(EnglishSuggestionService.suggestions(for: "Hel").contains("Hello"))
+        XCTAssertTrue(EnglishSuggestionService.suggestions(for: "HEL").contains("HELLO"))
+    }
+
+    func testEnglishStillCorrectsAMisspelledWord() {
+        XCTAssertTrue(EnglishSuggestionService.suggestions(for: "recieve").contains("receive"))
+    }
+
     // MARK: - Idle bar
 
     /// With nothing typed, nothing built in is relevant — only favourites.
@@ -123,6 +133,39 @@ final class SuggestionBarTests: XCTestCase {
         XCTAssertEqual(s.savedWordMatches, ["আসসালামু আলাইকুম ভাই"])
     }
 
+    /// Completions used to vanish on every letter whose vowel sign was still
+    /// to come, because ল and লা are different grapheme clusters.
+    func testCompletionsStayPutBetweenALetterAndItsVowelSign() {
+        let s = session(pinned: ["আসসালামু আলাইকুম ভাই"])
+        s.hasActiveSession = true
+
+        for typed in ["আসসাল", "আসসালা", "আসসালাম", "আসসালামু"] {
+            s.committedBengali = typed
+            s.candidates = [typed]
+            XCTAssertEqual(s.savedWordMatches, ["আসসালামু আলাইকুম ভাই"], typed)
+            XCTAssertTrue(s.commonPhraseMatches.contains("আসসালামু আলাইকুম"), typed)
+        }
+    }
+
+    /// কে is not the start of কোথায়, though ো can be encoded as ে + া.
+    func testCompletionsDoNotConfuseVowelSigns() {
+        let s = session(pinned: ["কোথায়"])
+        s.committedBengali = "কে"
+        s.candidates = ["কে"]
+
+        XCTAssertTrue(s.savedWordMatches.isEmpty)
+        XCTAssertFalse(s.commonPhraseMatches.contains("কোথায়"))
+    }
+
+    func testChangingFavouritesUpdatesCompletions() {
+        let s = session(pinned: ["আলহামরা"])
+        s.committedBengali = "আলহাম"
+        XCTAssertEqual(s.savedWordMatches, ["আলহামরা"])
+
+        s.pinnedKeywords = ["আলহামদু"]
+        XCTAssertEqual(s.savedWordMatches, ["আলহামদু"])
+    }
+
     func testEnglishGetsNoPhraseCompletions() {
         let s = session(layout: .english)
         s.buffer = "a"
@@ -144,6 +187,21 @@ final class SuggestionBarTests: XCTestCase {
     }
 
     // MARK: - The list itself
+
+    /// Emoji are identified by the glyph, so a repeat breaks the picker's grid.
+    func testNoEmojiIsListedTwice() {
+        let ids = EmojiCatalog.all.map(\.id)
+        let repeats = Dictionary(grouping: ids) { $0 }.filter { $0.value.count > 1 }.keys
+        XCTAssertTrue(repeats.isEmpty, "\(repeats)")
+    }
+
+    func testDigitLabelsFollowTheSetting() {
+        func label(_ bengali: Bool) -> String {
+            KeyboardLayoutFactory.numbers(showsGlobeKey: false, layout: .avroPhonetic, bengaliDigits: bengali)[0].keys[0].label
+        }
+        XCTAssertEqual(label(true), "১")
+        XCTAssertEqual(label(false), "1")
+    }
 
     func testPhraseListIsClean() {
         let list = CommonPhrases.bangla

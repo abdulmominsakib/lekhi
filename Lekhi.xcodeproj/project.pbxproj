@@ -852,7 +852,7 @@
 		"ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME" = AccentColor;
 		"CODE_SIGN_ENTITLEMENTS" = "Lekhi/Lekhi.entitlements";
 		"CODE_SIGN_STYLE" = Automatic;
-		"CURRENT_PROJECT_VERSION" = 43;
+		"CURRENT_PROJECT_VERSION" = 44;
 		"DEVELOPMENT_TEAM" = TZX5LG7ZW5;
 		"ENABLE_PREVIEWS" = YES;
 		"GENERATE_INFOPLIST_FILE" = NO;
@@ -864,7 +864,7 @@
 			"$(inherited)",
 			"@executable_path/Frameworks",
 		);
-		"MARKETING_VERSION" = "1.1";
+		"MARKETING_VERSION" = "1.1.1";
 		"PRODUCT_BUNDLE_IDENTIFIER" = "com.lekhi.ios.app";
 		"PRODUCT_NAME" = "$(TARGET_NAME)";
 		"SUPPORTED_PLATFORMS" = "iphoneos iphonesimulator";
@@ -882,7 +882,7 @@
 		"ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME" = AccentColor;
 		"CODE_SIGN_ENTITLEMENTS" = "Lekhi/Lekhi.entitlements";
 		"CODE_SIGN_STYLE" = Automatic;
-		"CURRENT_PROJECT_VERSION" = 43;
+		"CURRENT_PROJECT_VERSION" = 44;
 		"DEVELOPMENT_TEAM" = TZX5LG7ZW5;
 		"ENABLE_PREVIEWS" = YES;
 		"GENERATE_INFOPLIST_FILE" = NO;
@@ -894,7 +894,7 @@
 			"$(inherited)",
 			"@executable_path/Frameworks",
 		);
-		"MARKETING_VERSION" = "1.1";
+		"MARKETING_VERSION" = "1.1.1";
 		"PRODUCT_BUNDLE_IDENTIFIER" = "com.lekhi.ios.app";
 		"PRODUCT_NAME" = "$(TARGET_NAME)";
 		"SUPPORTED_PLATFORMS" = "iphoneos iphonesimulator";
@@ -910,7 +910,7 @@
 	buildSettings = {
 		"CODE_SIGN_ENTITLEMENTS" = "LekhiKeyboard/LekhiKeyboard.entitlements";
 		"CODE_SIGN_STYLE" = Automatic;
-		"CURRENT_PROJECT_VERSION" = 43;
+		"CURRENT_PROJECT_VERSION" = 44;
 		"DEVELOPMENT_TEAM" = TZX5LG7ZW5;
 		"GENERATE_INFOPLIST_FILE" = NO;
 		"INFOPLIST_FILE" = "LekhiKeyboard/Info.plist";
@@ -921,7 +921,7 @@
 			"@executable_path/Frameworks",
 			"@executable_path/../../Frameworks",
 		);
-		"MARKETING_VERSION" = "1.1";
+		"MARKETING_VERSION" = "1.1.1";
 		"PRODUCT_BUNDLE_IDENTIFIER" = "com.lekhi.ios.app.keyboard";
 		"PRODUCT_NAME" = "$(TARGET_NAME)";
 		"SKIP_INSTALL" = YES;
@@ -936,7 +936,7 @@
 	buildSettings = {
 		"CODE_SIGN_ENTITLEMENTS" = "LekhiKeyboard/LekhiKeyboard.entitlements";
 		"CODE_SIGN_STYLE" = Automatic;
-		"CURRENT_PROJECT_VERSION" = 43;
+		"CURRENT_PROJECT_VERSION" = 44;
 		"DEVELOPMENT_TEAM" = TZX5LG7ZW5;
 		"GENERATE_INFOPLIST_FILE" = NO;
 		"INFOPLIST_FILE" = "LekhiKeyboard/Info.plist";
@@ -947,7 +947,7 @@
 			"@executable_path/Frameworks",
 			"@executable_path/../../Frameworks",
 		);
-		"MARKETING_VERSION" = "1.1";
+		"MARKETING_VERSION" = "1.1.1";
 		"PRODUCT_BUNDLE_IDENTIFIER" = "com.lekhi.ios.app.keyboard";
 		"PRODUCT_NAME" = "$(TARGET_NAME)";
 		"SKIP_INSTALL" = YES;
@@ -963,11 +963,11 @@
 		"ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES" = NO;
 		"BUNDLE_LOADER" = "$(TEST_HOST)";
 		"CODE_SIGN_STYLE" = Automatic;
-		"CURRENT_PROJECT_VERSION" = 43;
+		"CURRENT_PROJECT_VERSION" = 44;
 		"DEVELOPMENT_TEAM" = TZX5LG7ZW5;
 		"GENERATE_INFOPLIST_FILE" = YES;
 		"IPHONEOS_DEPLOYMENT_TARGET" = "17.0";
-		"MARKETING_VERSION" = "1.1";
+		"MARKETING_VERSION" = "1.1.1";
 		"PRODUCT_BUNDLE_IDENTIFIER" = "com.lekhi.ios.app.tests";
 		"PRODUCT_NAME" = "$(TARGET_NAME)";
 		"SUPPORTED_PLATFORMS" = "iphoneos iphonesimulator";
@@ -985,11 +985,11 @@
 		"ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES" = NO;
 		"BUNDLE_LOADER" = "$(TEST_HOST)";
 		"CODE_SIGN_STYLE" = Automatic;
-		"CURRENT_PROJECT_VERSION" = 43;
+		"CURRENT_PROJECT_VERSION" = 44;
 		"DEVELOPMENT_TEAM" = TZX5LG7ZW5;
 		"GENERATE_INFOPLIST_FILE" = YES;
 		"IPHONEOS_DEPLOYMENT_TARGET" = "17.0";
-		"MARKETING_VERSION" = "1.1";
+		"MARKETING_VERSION" = "1.1.1";
 		"PRODUCT_BUNDLE_IDENTIFIER" = "com.lekhi.ios.app.tests";
 		"PRODUCT_NAME" = "$(TARGET_NAME)";
 		"SUPPORTED_PLATFORMS" = "iphoneos iphonesimulator";
